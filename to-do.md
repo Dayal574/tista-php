@@ -1,144 +1,127 @@
 # Tista PHP
 
-### লিখুন PHP, দ্রুত তৈরি করুন, নিয়ন্ত্রণ রাখুন
+### Write PHP. Build Faster. Stay in Control.
 
-**প্রকল্পের ধরন:** Lightweight PHP Development Starter Kit / Boilerplate\
-**Composer Package:** `tista-php/framework`\
-**প্রাথমিক PHP Target:** PHP 8.4+\
+**Project Type:** Lightweight PHP Development Starter Kit / Boilerplate\
+**Composer Package:** \`tista-php/framework\`\
+**Initial PHP Target:** PHP 8.4+\
 **Database:** MySQL / MariaDB\
 **Architecture:** Function-based Developer API, OOP-powered Core\
 **Routing:** Folder-based PHP Routing\
-**Web Root:** `public/`
+**Web Root:** \`public/\`
 
 ------------------------------------------------------------------------
 
-# ১. প্রকল্প পরিচিতি
+# 1. Project Overview
 
-Tista PHP হলো একটি Lightweight PHP Development Starter Kit। এর
-উদ্দেশ্য হলো Raw PHP ব্যবহার করে Website, Landing Page, Custom Admin Panel
-এবং ছোট-মাঝারি Web Application দ্রুত তৈরি করতে প্রয়োজনীয় ভিত্তি ও
-পুনর্ব্যবহারযোগ্য সুবিধা দেওয়া।
+Tista PHP is a Lightweight PHP Development Starter Kit. Its purpose is to provide the foundation and reusable features needed to quickly build websites, landing pages, custom admin panels, and small-to-medium web applications using Raw PHP.
 
-এটি Laravel-এর মতো পূর্ণাঙ্গ Framework হওয়ার উদ্দেশ্যে তৈরি নয়। বরং সাধারণ
-PHP Developer-দের জন্য সহজ Function, Database Helper, Folder-based
-Routing, Authentication API, Reusable Partial এবং CLI সুবিধা দেবে।
+It is not intended to be a full-featured framework like Laravel. Instead, it will provide simple functions, database helpers, folder-based routing, an authentication API, reusable partials, and CLI features for everyday PHP developers.
 
-Framework-এর অভ্যন্তরীণ Implementation OOP, PDO, Prepared Statement এবং
-Composer Autoloading ব্যবহার করতে পারে। কিন্তু ব্যবহারকারীকে এসব জটিলতা
-জানতেই হবে---এমন বাধ্যবাধকতা থাকবে না।
+The internal implementation of the framework may use OOP, PDO, Prepared Statements, and Composer Autoloading. However, developers will not be required to understand or work directly with all of these complexities.
 
-## মূল দর্শন
+## Core Philosophy
 
-1.  সরলতা, অপ্রয়োজনীয় জটিলতা নয়।
-2.  Framework-এর নিয়মের চেয়ে Developer-এর স্বাধীনতা বেশি গুরুত্বপূর্ণ।
-3.  Function-based Development Interface।
-4.  Lightweight Core।
-5.  প্রয়োজন অনুযায়ী Optional Feature।
-6.  অপ্রয়োজনীয় Abstraction নয়।
-7.  Publish করা Code-এর মালিক Developer।
+1. Simplicity over unnecessary complexity.
+2. Developer freedom is more important than framework restrictions.
+3. Function-based Development Interface.
+4. Lightweight Core.
+5. Optional Features on Demand.
+6. No Unnecessary Abstraction.
+7. Published Code Belongs to the Developer.
 
-**মূলনীতি:** Framework Developer-কে নিজের নিয়মে কাজ করতে বাধ্য করবে না;
-বরং Developer-এর কাজ সহজ করার জন্য প্রয়োজনীয় সুবিধা দেবে।
+**Core Principle:** The framework will not force developers to work according to its own rules. Instead, it will provide the tools needed to make their work easier.
 
 ------------------------------------------------------------------------
 
-# ২. প্রকল্পের পেছনের ধারণা
+# 2. The Idea Behind the Project
 
-এই Starter Kit-এর ধারণা মূলত WordPress Classic Theme Development থেকে
-অনুপ্রাণিত।
+The idea for this Starter Kit is primarily inspired by WordPress Classic Theme Development.
 
-WordPress থেকে পাওয়া ইতিবাচক ধারণা:
+Positive concepts adopted from WordPress:
 
--   Function-based Development।
--   Reusable Header, Footer, Sidebar এবং Partial।
--   Ready-made Admin Panel।
--   Database-driven Application।
--   দ্রুত Website Development।
+- Function-based Development.
+- Reusable Header, Footer, Sidebar, and Partial.
+- Ready-made Admin Panel.
+- Database-driven Application.
+- Faster Website Development.
 
-তবে WordPress Admin Panel-এর Design এবং Structure নিজের প্রয়োজন অনুযায়ী
-পরিবর্তন করতে গেলে অনেক সময় বিদ্যমান Architecture-এর সীমাবদ্ধতার মধ্যে কাজ
-করতে হয়।
+However, when customizing the design and structure of the WordPress Admin Panel according to specific requirements, developers often have to work within the limitations of its existing architecture.
 
-Tista PHP সেই সীমাবদ্ধতা এড়িয়ে Developer-কে নিজের Project-এর ওপর
-পূর্ণ নিয়ন্ত্রণ দিতে চায়।
+Tista PHP aims to avoid those limitations and give developers full control over their own projects.
 
-এখানে Admin Panel একবার Install হলে সেটি Developer-এর Project-এর নিজস্ব
-Source Code হয়ে যাবে। Developer প্রয়োজনমতো HTML, CSS, JavaScript, PHP,
-Database Query এবং Business Logic পরিবর্তন করতে পারবেন।
+Once the Admin Panel is installed, its files will become part of the developer's own project source code. Developers will be able to modify the HTML, CSS, JavaScript, PHP, database queries, and business logic as needed.
 
 ------------------------------------------------------------------------
 
-# ৩. প্রধান ফিচার
+# 3. Main Features
 
-## ৩.১ Lightweight Core
+## 3.1 Lightweight Core
 
-Core-এ শুধু প্রয়োজনীয় System থাকবে:
+The Core will contain only the essential systems:
 
--   Application Bootstrap।
--   Configuration Loader।
--   Folder-based Routing।
--   Database Connection।
--   Database Helper Functions।
--   Authentication API।
--   Request Helper।
--   URL এবং Asset Helper।
--   Reusable Partial Loader।
--   CLI / Artisan Commands।
+- Application Bootstrap.
+- Configuration Loader.
+- Folder-based Routing.
+- Database Connection.
+- Database Helper Functions.
+- Authentication API.
+- Request Helpers.
+- URL and Asset Helpers.
+- Reusable Partial Loader.
+- CLI / Artisan Commands.
 
-Admin Panel, Mail System, Media Manager ইত্যাদি Base Project-এর অংশ হবে
-না।
+The Admin Panel, Mail System, Media Manager, and similar features will not be included in the Base Project.
 
-## ৩.২ Composer দিয়ে Project তৈরি
+## 3.2 Create a Project with Composer
 
-``` bash
+\`\`\`bash
 composer create-project tista-php/framework my-project
 cd my-project
-```
+\`\`\`
 
-এরপর Developer সরাসরি PHP Page তৈরি করে কাজ শুরু করতে পারবেন।
+After that, developers will be able to start working by creating PHP pages directly.
 
-## ৩.৩ Folder-based Routing
+## 3.3 Folder-based Routing
 
-প্রতিটি Public Directory-এর `index.php` সেই Directory-এর Entry Point হবে।
+The \`index.php\` file in every Public Directory will act as that directory's Entry Point.
 
-উদাহরণ:
+Example:
 
-  URL              চালানো হবে
-  ---------------- --------------------------------
-  `/`              `public/index.php`
-  `/about`         `public/about/index.php`
-  `/contact`       `public/contact/index.php`
-  `/admin`         `public/admin/index.php`
-  `/admin/login`   `public/admin/login/index.php`
-  `/admin/users`   `public/admin/users/index.php`
+| URL | PHP file to execute |
+|---|---|
+| \`/\` | \`public/index.php\` |
+| \`/about\` | \`public/about/index.php\` |
+| \`/contact\` | \`public/contact/index.php\` |
+| \`/admin\` | \`public/admin/index.php\` |
+| \`/admin/login\` | \`public/admin/login/index.php\` |
+| \`/admin/users\` | \`public/admin/users/index.php\` |
 
-URL-এ `index.php` লিখে সরাসরি PHP ফাইল চালানো যাবে না।
+PHP files must not be executed by directly including \`index.php\` in the URL.
 
-উদাহরণ:
+Examples:
 
--   `example.com/` কাজ করবে।
--   `example.com/about` কাজ করবে।
--   `example.com/admin` কাজ করবে।
--   `example.com/index.php` সরাসরি Access করা যাবে না।
--   `example.com/admin/index.php` সরাসরি Access করা যাবে না।
+- \`example.com/\` will work.
+- \`example.com/about\` will work.
+- \`example.com/admin\` will work.
+- Direct access to \`example.com/index.php\` will not be allowed.
+- Direct access to \`example.com/admin/index.php\` will not be allowed.
 
-Web Server internally URL-কে সংশ্লিষ্ট `index.php`-তে পাঠাবে। Browser-এর
-Request URL-এ PHP ফাইলের নাম দেখানোর প্রয়োজন নেই।
+The Web Server will internally rewrite the URL to the corresponding \`index.php\`. There will be no need to show the PHP filename in the browser's request URL.
 
-এখানে আলাদা Controller বা View বাধ্যতামূলক নয়। Developer সরাসরি PHP Page-এ
-Business Logic এবং HTML লিখতে পারবেন।
+A separate Controller or View will not be mandatory. Developers will be able to write business logic and HTML directly in PHP pages.
 
-## ৩.৪ Reusable Partial, Component এবং Content
+## 3.4 Reusable Partials, Components, and Content
 
-প্রতিটি Public Directory-এর অধীনে প্রয়োজন অনুযায়ী নিচের Folder রাখা যাবে:
+Each Public Directory may contain the following folders as needed:
 
--   `partials/`
--   `components/`
--   `content/`
+- \`partials/\`
+- \`components/\`
+- \`content/\`
 
-উদাহরণ:
+Example:
 
-``` text
+\`\`\`text
 public/
 ├── index.php
 ├── partials/
@@ -154,30 +137,28 @@ public/
     │   └── pagination.php
     └── content/
         └── dashboard.php
-```
+\`\`\`
 
-`public/admin/index.php`:
+\`public/admin/index.php\`:
 
-``` php
+\`\`\`php
 <?php
 
 getHeader();
 getSidebar();
 getContent('dashboard');
 getFooter();
-```
+\`\`\`
 
-কোনো Directory Parameter না দিলে Partial Resolver বর্তমান চলমান Page-এর
-Directory থেকে খোঁজা শুরু করবে। না পেলে Parent Directory ধরে `public/`
-পর্যন্ত খুঁজবে।
+If no Directory Parameter is provided, the Partial Resolver will start searching in the directory of the currently executing page. If the file is not found, it will continue searching through parent directories up to \`public/\`.
 
-`public/` হলো সর্বোচ্চ সীমা। এর বাইরে কোনো File খোঁজা বা তৈরি করা যাবে না।
+\`public/\` is the highest allowed boundary. No file may be searched for or created outside it.
 
-## ৩.৫ Database Helper Functions
+## 3.5 Database Helper Functions
 
-PDO এবং Prepared Statement-এর ওপর ভিত্তি করে Function-based Database API।
+A function-based Database API built on PDO and Prepared Statements.
 
-``` php
+\`\`\`php
 insert('users', [
     'name' => 'Tista',
     'username' => 'dayal',
@@ -204,37 +185,37 @@ $result = dbquery(
     'SELECT * FROM users WHERE status = ?',
     [1]
 );
-```
+\`\`\`
 
-সম্ভাব্য Helper:
+Potential Helpers:
 
--   `insert()`
--   `update()`
--   `delete()`
--   `getRow()`
--   `getAll()`
--   `getValue()`
--   `countRows()`
--   `exists()`
--   `dbquery()`
--   `dbtransaction()`
+- \`insert()\`
+- \`update()\`
+- \`delete()\`
+- \`getRow()\`
+- \`getAll()\`
+- \`getValue()\`
+- \`countRows()\`
+- \`exists()\`
+- \`dbquery()\`
+- \`dbtransaction()\`
 
-নিরাপত্তা ও আচরণ:
+Security and Behavior:
 
--   PDO Prepared Statements।
--   Table এবং Column Identifier Validation।
--   Update/Delete-এর ক্ষেত্রে নিরাপদ Where Condition।
--   Transaction Support।
--   SQL Injection প্রতিরোধ।
--   Return Type এবং Error Behaviour Documentation-এ নির্দিষ্ট করা।
+- PDO Prepared Statements.
+- Table and Column Identifier Validation.
+- Safe WHERE Conditions for Update/Delete operations.
+- Transaction Support.
+- SQL Injection Prevention.
+- Return Types and Error Behavior must be defined in the documentation.
 
-## ৩.৬ Authentication API
+## 3.6 Authentication API
 
-Core-এ Authentication Engine থাকবে।
+The Core will include an Authentication Engine.
 
-প্রাথমিক API:
+Initial API:
 
-``` php
+\`\`\`php
 authUser();
 
 has_login();
@@ -244,21 +225,21 @@ attempt($username, $password);
 logout();
 
 has_role('admin');
-```
+\`\`\`
 
-ভবিষ্যতে প্রয়োজন অনুযায়ী:
+Additional helpers may be introduced in the future as needed:
 
-``` php
+\`\`\`php
 has_permission('users.edit');
 authId();
 authRole();
-```
+\`\`\`
 
 ### Default User Schema
 
-Admin Panel এবং Core Auth API-এর জন্য Default Schema থাকবে:
+A Default Schema will be provided for the Admin Panel and Core Auth API:
 
-``` sql
+\`\`\`sql
 CREATE TABLE users (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
@@ -270,15 +251,15 @@ CREATE TABLE users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-```
+\`\`\`
 
-এটি Default Convention, বাধ্যতামূলক Schema নয়।
+This is a Default Convention, not a mandatory Schema.
 
-Developer Configuration থেকে নিজের Table এবং Column Mapping দিতে পারবেন।
+Developers will be able to define their own Table and Column Mapping through Configuration.
 
-উদাহরণ:
+Example:
 
-``` php
+\`\`\`php
 // config/auth.php
 
 return [
@@ -293,79 +274,70 @@ return [
         'status'   => 'active',
     ],
 ];
-```
+\`\`\`
 
-এখানে `users` টেবিলের বদলে `admin` টেবিল ব্যবহার করেও একই Auth API চালানো
-যাবে।
+The same Auth API will therefore work with an \`admin\` table instead of the default \`users\` table.
 
-Required Table বা Column না থাকলে পরিষ্কার Configuration/Schema Exception
-দেখাতে হবে। ভুল Schema-কে সাধারণ Login Failure হিসেবে দেখানো যাবে না।
+If a required Table or Column is missing, the system must throw a clear Configuration/Schema Exception. An invalid schema must not be reported as an ordinary Login Failure.
 
-## ৩.৭ Optional Admin Panel
+## 3.7 Optional Admin Panel
 
-Admin Panel Base Project-এর সঙ্গে থাকবে না। প্রয়োজন হলে Developer Install
-করবেন:
+The Admin Panel will not be included with the Base Project. Developers can install it when needed:
 
-``` bash
+\`\`\`bash
 php artisan install:admin
-```
+\`\`\`
 
-Installer-এর কাজ:
+Installer responsibilities:
 
-1.  Composer দিয়ে `tista-php/framework-admin` Package সাময়িকভাবে Install
-    করা।
-2.  Package-এর Installer চালানো।
-3.  প্রয়োজনীয় PHP Files Publish করা।
-4.  CSS, JS এবং Image Assets Copy করা।
-5.  Database Schema যাচাই ও প্রয়োজনীয় Migration চালানো।
-6.  নিরাপদভাবে Admin Account তৈরি করা।
-7.  Installation Manifest সংরক্ষণ করা।
-8.  Temporary Composer Package Remove করা।
+1. Temporarily install the \`tista-php/framework-admin\` Package through Composer.
+2. Run the package Installer.
+3. Publish the required PHP Files.
+4. Copy CSS, JS, and Image Assets.
+5. Validate the Database Schema and run the required Migrations.
+6. Create an Admin Account securely.
+7. Save the Installation Manifest.
+8. Remove the Temporary Composer Package.
 
-প্রস্তাবিত Package Flow:
+Proposed Package Flow:
 
-``` bash
+\`\`\`bash
 composer require tista-php/framework-admin
 
-# Publish, migration এবং setup সফল হওয়ার পর
+# After publishing, migrations, and setup complete successfully
 
 composer remove tista-php/framework-admin
-```
+\`\`\`
 
-Package শুধু Installation Source হিসেবে কাজ করবে। Published Runtime Files
-কোনোভাবেই Removed Package-এর Class বা Runtime Dependency-এর ওপর নির্ভর
-করবে না।
+The package will act only as an Installation Source. Published Runtime Files must not depend on any Class or Runtime Dependency from the removed package.
 
-Admin Panel-এর Published Files Developer নিজের মতো পরিবর্তন করবেন।
-Automatic Admin Update System থাকবে না।
+Developers will be able to customize the published Admin Panel files as they wish. There will be no Automatic Admin Update System.
 
-Reinstall Protection থাকবে, যাতে আবার Install চালালে আগে থেকে থাকা
-Customized Files Overwrite না হয়।
+Reinstall Protection must prevent existing Customized Files from being overwritten when the installer is run again.
 
-Admin Panel-এর সম্ভাব্য Default Features:
+Potential Default Admin Panel Features:
 
--   Login / Logout।
--   Dashboard।
--   User Management।
--   Profile Management।
--   Settings।
--   Role-based Access।
--   Responsive Admin UI।
+- Login / Logout.
+- Dashboard.
+- User Management.
+- Profile Management.
+- Settings.
+- Role-based Access.
+- Responsive Admin UI.
 
-Admin Panel-এর UI এবং Business Logic Developer সম্পূর্ণ পরিবর্তন করতে
-পারবেন।
+Developers will have complete freedom to modify the Admin Panel's UI and Business Logic.
 
-## ৩.৮ CLI / Artisan
+## 3.8 CLI / Artisan
 
-CLI Entry File হবে `artisan`।
+The CLI Entry File will be named \`artisan\`.
 
-``` bash
+\`\`\`bash
 php artisan
-```
+\`\`\`
 
-প্রাথমিক Commands:
+Initial Commands:
 
-``` bash
+\`\`\`bash
 php artisan serve
 
 php artisan create:page about
@@ -381,17 +353,15 @@ php artisan migrate:rollback
 php artisan install:admin
 
 php artisan optimize:clear
-```
+\`\`\`
 
-Page Generator নতুন Directory এবং `index.php` তৈরি করবে। Generator-এ
-Directory Traversal Protection এবং Existing File Overwrite Protection
-থাকতে হবে।
+The Page Generator will create a new Directory and its \`index.php\`. It must include Directory Traversal Protection and Existing File Overwrite Protection.
 
 ------------------------------------------------------------------------
 
-# ৪. প্রস্তাবিত Project Folder Structure
+# 4. Proposed Project Folder Structure
 
-``` text
+\`\`\`text
 my-project/
 │
 ├── app/
@@ -492,159 +462,136 @@ my-project/
 ├── artisan
 ├── composer.json
 └── README.md
-```
+\`\`\`
 
-**গুরুত্বপূর্ণ:** আলাদা `views/` Folder থাকবে না। PHP Page এবং তার Reusable
-UI Files সংশ্লিষ্ট Public Directory-এর মধ্যেই থাকবে।
+**Important:** There will be no separate \`views/\` Folder. PHP Pages and their Reusable UI Files will remain inside their respective Public Directories.
 
 ------------------------------------------------------------------------
 
-# ৫. Folder এবং File-এর দায়িত্ব
+# 5. Responsibilities of Folders and Files
 
-## `app/`
+## \`app/\`
 
-Developer-এর Application-specific Code।
+Application-specific Code belonging to the Developer.
 
-এখানে Developer চাইলে Controller, Model, Service এবং নিজের Helper
-Function রাখতে পারবেন। OOP বাধ্যতামূলক নয়।
+Developers may keep Controllers, Models, Services, and their own Helper Functions here. OOP will not be mandatory.
 
-## `config/`
+## \`config/\`
 
 Project Configuration:
 
--   `app.php`: Application Name, Base URL, Timezone ইত্যাদি।
--   `database.php`: Database Connection।
--   `auth.php`: Authentication Table এবং Column Mapping।
--   `modules.php`: Installed Module Information।
+- \`app.php\`: Application Name, Base URL, Timezone, etc.
+- \`database.php\`: Database Connection.
+- \`auth.php\`: Authentication Table and Column Mapping.
+- \`modules.php\`: Installed Module Information.
 
-## `core/`
+## \`core/\`
 
-Starter Kit-এর Internal Engine।
+The Internal Engine of the Starter Kit.
 
-এখানে Routing, Database, Authentication, Request এবং Helper-এর
-Implementation থাকবে।
+It will contain the implementation of Routing, Database, Authentication, Request, and Helpers.
 
-## `core/Auth/`
+## \`core/Auth/\`
 
-Authentication Engine। Login, Logout, Current User, Role Checking এবং
-Schema Mapping পরিচালনা করবে।
+The Authentication Engine. It will handle Login, Logout, Current User, Role Checking, and Schema Mapping.
 
-## `core/Database/`
+## \`core/Database/\`
 
-PDO Connection এবং Database Helper-এর Internal Implementation।
+The internal implementation of the PDO Connection and Database Helpers.
 
-## `core/Routing/`
+## \`core/Routing/\`
 
-URL থেকে সংশ্লিষ্ট Public Directory-এর `index.php` Resolve করবে।
+It will resolve the URL to the corresponding Public Directory's \`index.php\`.
 
-## `core/Http/`
+## \`core/Http/\`
 
-Request এবং Response Handling।
+Request and Response Handling.
 
-## `core/Support/`
+## \`core/Support/\`
 
-Global Helper Function এবং URL/Asset Utility।
+Global Helper Functions and URL/Asset Utilities.
 
-## `database/`
+## \`database/\`
 
-Database Migration এবং Seeder।
+Database Migrations and Seeders.
 
-Admin Installer-এর Migration-ও এখানে Publish করা যাবে।
+Admin Installer Migrations may also be published here.
 
-## `public/`
+## \`public/\`
 
-একমাত্র Web-accessible Directory। Web Server-এর Document Root অবশ্যই এই
-Folder হবে।
+The only Web-accessible Directory. The Web Server's Document Root must point to this Folder.
 
-এখানে Public Page Entry Point এবং Static Assets থাকবে।
+It will contain Public Page Entry Points and Static Assets.
 
-## `public/admin/`
+## \`public/admin/\`
 
-Admin Panel-এর Published Source Code। Admin Page, Partial, Component এবং
-Assets এখানে থাকবে।
+The published Source Code of the Admin Panel. Admin Pages, Partials, Components, and Assets will be stored here.
 
-## `public/admin/assets/`
+## \`public/admin/assets/\`
 
-Admin Panel-এর Static CSS, JavaScript এবং Image Files। এগুলো Browser থেকে
-সরাসরি Access করা যাবে।
+Static CSS, JavaScript, and Image Files for the Admin Panel. These files will be directly accessible from the Browser.
 
-## `public/admin/partials/`
+## \`public/admin/partials/\`
 
-Header, Footer, Sidebar এবং অন্যান্য Reusable PHP Files। এগুলো সরাসরি
-Browser থেকে Access করা যাবে না; PHP Include/Require-এর মাধ্যমে ব্যবহার
-করা হবে।
+Header, Footer, Sidebar, and other Reusable PHP Files. These files must not be directly accessible from the Browser; they will be used through PHP Include/Require.
 
-## `public/admin/components/`
+## \`public/admin/components/\`
 
-Reusable UI Components, যেমন Alert, Pagination এবং Modal। এগুলোও সরাসরি
-Browser থেকে Access করা যাবে না।
+Reusable UI Components such as Alert, Pagination, and Modal. These must also not be directly accessible from the Browser.
 
-## `public/admin/content/`
+## \`public/admin/content/\`
 
-Page-এর Reusable Content এবং UI Sections। এগুলোও Include/Require ছাড়া
-Access করা যাবে না।
+Reusable Page Content and UI Sections. These must not be accessible without Include/Require either.
 
-## `storage/`
+## \`storage/\`
 
-Cache, Log, Session এবং Module Installation Information। এই Folder Web
-Root-এর বাইরে থাকবে।
+Cache, Log, Session, and Module Installation Information. This Folder will remain outside the Web Root.
 
-## `vendor/`
+## \`vendor/\`
 
-Composer-এর Installed Dependencies এবং Autoload Files।
+Composer's Installed Dependencies and Autoload Files.
 
-## `artisan`
+## \`artisan\`
 
-CLI Entry Point।
+The CLI Entry Point.
 
 ------------------------------------------------------------------------
 
-# ৬. Public URL এবং Entry Point Security
+# 6. Public URL and Entry Point Security
 
-এই প্রকল্পে একটি গুরুত্বপূর্ণ নিয়ম থাকবে:
+This project will follow one important rule:
 
-**Browser শুধু Clean URL Access করবে; PHP Entry File-এর নাম সরাসরি URL-এ
-ব্যবহার করতে পারবে না।**
+**The Browser will access only Clean URLs; PHP Entry File names must not be used directly in URLs.**
 
-উদাহরণ:
+Examples:
 
-  -----------------------------------------------------------------------------------
-  Browser URL                Internal PHP File                ফলাফল
-  -------------------------- -------------------------------- -----------------------
-  `/`                        `public/index.php`               অনুমোদিত
+| Browser URL | Internal PHP File | Result |
+|---|---|---|
+| \`/\` | \`public/index.php\` | Allowed |
+| \`/about\` | \`public/about/index.php\` | Allowed |
+| \`/admin\` | \`public/admin/index.php\` | Allowed |
+| \`/admin/login\` | \`public/admin/login/index.php\` | Allowed |
+| \`/index.php\` | \`public/index.php\` | Direct access forbidden |
+| \`/admin/index.php\` | \`public/admin/index.php\` | Direct access forbidden |
+| \`/admin/login/index.php\` | \`public/admin/login/index.php\` | Direct access forbidden |
 
-  `/about`                   `public/about/index.php`         অনুমোদিত
+Entry Files will be executed through Internal Rewrites by the Web Server. If the Browser's Original Request contains a \`.php\` URL, it will be blocked.
 
-  `/admin`                   `public/admin/index.php`         অনুমোদিত
+## 6.1 Web Server Document Root
 
-  `/admin/login`             `public/admin/login/index.php`   অনুমোদিত
+The most important Security Rule:
 
-  `/index.php`               `public/index.php`               সরাসরি Access নিষিদ্ধ
-
-  `/admin/index.php`         `public/admin/index.php`         সরাসরি Access নিষিদ্ধ
-
-  `/admin/login/index.php`   `public/admin/login/index.php`   সরাসরি Access নিষিদ্ধ
-  -----------------------------------------------------------------------------------
-
-এখানে Web Server-এর Internal Rewrite-এর মাধ্যমে Entry File চালানো হবে।
-Browser-এর Original Request যদি `.php` URL হয়, সেটি Block হবে।
-
-## ৬.১ Web Server Document Root
-
-সবচেয়ে গুরুত্বপূর্ণ Security Rule:
-
-``` text
+\`\`\`text
 Document Root = /path/to/my-project/public
-```
+\`\`\`
 
-`core`, `app`, `config`, `database`, `storage`, `.env` এবং `vendor` Web
-Root-এর বাইরে থাকবে।
+\`core\`, \`app\`, \`config\`, \`database\`, \`storage\`, \`.env\`, and \`vendor\` must remain outside the Web Root.
 
-## ৬.২ Apache `.htaccess`
+## 6.2 Apache \`.htaccess\`
 
-`public/.htaccess`-এর একটি Basic Configuration:
+A Basic Configuration for \`public/.htaccess\`:
 
-``` apache
+\`\`\`apache
 Options -Indexes
 DirectoryIndex index.php
 
@@ -671,27 +618,25 @@ RewriteRule ^$ index.php [L]
 
 # Clean URL -> matching directory's index.php
 RewriteRule ^(.+?)/?$ $1/index.php [L,QSA]
-```
+\`\`\`
 
-এই Configuration-এর মূল আচরণ:
+Main behavior of this Configuration:
 
--   `/` internally `index.php` চালাবে।
--   `/admin` internally `admin/index.php` চালাবে।
--   `/about` internally `about/index.php` চালাবে।
--   `/admin/assets/css/admin.css` সরাসরি Static File হিসেবে Serve হবে।
--   `/admin/index.php` সরাসরি Request করলে Block হবে।
--   `/admin/partials/header.php` সরাসরি Request করলে Block হবে।
--   `partials`, `components`, `content` Directory সরাসরি Access করা যাবে
-    না।
+- \`/\` will internally execute \`index.php\`.
+- \`/admin\` will internally execute \`admin/index.php\`.
+- \`/about\` will internally execute \`about/index.php\`.
+- \`/admin/assets/css/admin.css\` will be served directly as a Static File.
+- A direct request to \`/admin/index.php\` will be blocked.
+- A direct request to \`/admin/partials/header.php\` will be blocked.
+- The \`partials\`, \`components\`, and \`content\` Directories will not be directly accessible.
 
-Apache-এ প্রয়োজন অনুযায়ী `mod_rewrite` সক্রিয় এবং `AllowOverride All`
-Configured থাকতে হবে।
+Depending on the Apache setup, \`mod_rewrite\` must be enabled and \`AllowOverride All\` must be configured.
 
-## ৬.৩ Nginx Configuration
+## 6.3 Nginx Configuration
 
-Nginx-এর জন্য একই আচরণ আলাদাভাবে Configure করতে হবে।
+The same behavior must be configured separately for Nginx.
 
-``` nginx
+\`\`\`nginx
 server {
     listen 80;
     server_name example.com;
@@ -738,28 +683,25 @@ server {
         try_files $uri $uri/ $uri/index.php?$query_string;
     }
 }
-```
+\`\`\`
 
-PHP-FPM Socket Path নিজের Server অনুযায়ী পরিবর্তন করতে হবে।
+The PHP-FPM Socket Path must be changed according to the developer's own Server.
 
-**নোট:** Apache এবং Nginx Configuration বিকল্প হিসেবে ব্যবহার হবে; একই
-Server Block-এ দুটো একসঙ্গে ব্যবহার করার প্রয়োজন নেই। Deployment-এর আগে
-বাস্তব Server-এ Direct PHP URL এবং Internal Rewrite দুটোই পরীক্ষা করতে হবে।
+**Note:** Apache and Nginx Configurations are alternatives; there is no need to use both in the same Server Block. Before deployment, both Direct PHP URL blocking and Internal Rewriting must be tested on the actual Server.
 
 ------------------------------------------------------------------------
 
-# ৭. Partial, Component এবং Content Resolver
+# 7. Partial, Component, and Content Resolver
 
-এটি Starter Kit-এর অন্যতম গুরুত্বপূর্ণ Feature।
+This is one of the most important Features of the Starter Kit.
 
-প্রতিটি Public Directory নিজের `partials`, `components` এবং `content`
-Folder থেকে Reusable File ব্যবহার করতে পারবে।
+Each Public Directory will be able to use Reusable Files from its own \`partials\`, \`components\`, and \`content\` Folders.
 
-## ৭.১ Resolution Rule
+## 7.1 Resolution Rules
 
-ধরা যাক:
+Consider the following structure:
 
-``` text
+\`\`\`text
 public/
 ├── index.php
 ├── partials/
@@ -769,49 +711,42 @@ public/
     ├── index.php
     └── partials/
         └── sidebar.php
-```
+\`\`\`
 
-`public/admin/index.php` থেকে:
+From \`public/admin/index.php\`:
 
-``` php
+\`\`\`php
 <?php
 
 getHeader();
 getSidebar();
-```
+\`\`\`
 
-`getHeader()`-এর কোনো Parameter নেই। তাই Resolver এই ক্রমে খুঁজবে:
+No Parameter is passed to \`getHeader()\`. Therefore, the Resolver will search in this order:
 
-1.  `public/admin/partials/header.php`
-2.  `public/partials/header.php`
-3.  `public/`-এর অধীন Parent Directory ধরে উপরে খুঁজবে, যতক্ষণ না Public
-    Root-এ পৌঁছায়।
+1. \`public/admin/partials/header.php\`
+2. \`public/partials/header.php\`
+3. Continue searching through parent directories under \`public/\` until the Public Root is reached.
 
-এখানে `public/` হলো সর্বোচ্চ সীমা। এর বাইরে কোনো File খোঁজা যাবে না।
+Here, \`public/\` is the highest allowed boundary. No file may be searched for outside it.
 
-যদি কোথাও `header.php` না পাওয়া যায়, তাহলে **যে Page থেকে Function Call
-হয়েছে, সেই Page-এর Directory-এর অধীনে** `partials/header.php` তৈরি হবে।
+If \`header.php\` is not found anywhere, it will be created under the directory of the **Page from which the Function was called**, inside \`partials/header.php\`.
 
-উদাহরণ:
+Examples:
 
--   `public/index.php` থেকে Call হলে তৈরি হবে
-    `public/partials/header.php`।
--   `public/admin/index.php` থেকে Call হলে তৈরি হবে
-    `public/admin/partials/header.php`।
--   `public/admin/users/index.php` থেকে Call হলে তৈরি হবে
-    `public/admin/users/partials/header.php`।
+- If called from \`public/index.php\`, create \`public/partials/header.php\`.
+- If called from \`public/admin/index.php\`, create \`public/admin/partials/header.php\`.
+- If called from \`public/admin/users/index.php\`, create \`public/admin/users/partials/header.php\`.
 
-অর্থাৎ Parent Folder-এ File না পেলে সেখানে File তৈরি হবে না; নতুন File
-তৈরি হবে Calling Page-এর নিজস্ব Directory-তে।
+In other words, if the file is not found in a Parent Folder, no file will be created there. The new file will be created in the Calling Page's own Directory.
 
-নতুন `header.php`-তে Default HTML/PHP Template এবং Direct Access
-Protection থাকবে।
+The newly created \`header.php\` must contain a Default HTML/PHP Template and Direct Access Protection.
 
-## ৭.২ নির্দিষ্ট Directory দিয়ে Partial Load
+## 7.2 Load a Partial from a Specific Directory
 
-Developer চাইলে নির্দিষ্ট Directory দিতে পারবেন:
+Developers may provide a specific Directory if they wish:
 
-``` php
+\`\`\`php
 getHeader('admin/partials');
 
 getFooter('admin/partials');
@@ -823,17 +758,15 @@ getPartial('admin/partials', 'header');
 getComponent('admin/components', 'alert');
 
 getContent('admin/content', 'dashboard');
-```
+\`\`\`
 
-Explicit Directory দিলে Resolver সেই Directory-তেই নির্দিষ্ট File খুঁজবে। না
-পেলে নিরাপদভাবে Error দেবে; অন্য Directory-তে নীরবে Fallback করবে না।
+If an Explicit Directory is provided, the Resolver will search for the requested file only in that Directory. If it is not found, it must report an Error safely; it must not silently fall back to another Directory.
 
-## ৭.৩ Basic Partial Loader Example
+## 7.3 Basic Partial Loader Example
 
-এটি ধারণাগত Implementation। Final Core-এ Path Validation এবং Error
-Handling আরও সম্পূর্ণ করতে হবে।
+This is a conceptual Implementation. Path Validation and Error Handling must be made more complete in the Final Core.
 
-``` php
+\`\`\`php
 function resolvePartial(
     string $type,
     string $filename,
@@ -848,7 +781,7 @@ function resolvePartial(
 
     // Explicit directory: resolve only inside public/.
     if ($directory !== null) {
-        $relative = trim($directory, '/\\');
+        $relative = trim($directory, '/\\\\');
 
         if (
             $relative === '' ||
@@ -976,15 +909,13 @@ PHP;
 
     return $newFile;
 }
-```
+\`\`\`
 
-উপরের উদাহরণে `$type` এবং `$filename`-ও Allowlisted Value দিয়ে Validate
-করতে হবে। Symlink দিয়ে `public/`-এর বাইরে যাওয়ার সুযোগ রাখা যাবে না।
-`mkdir()` ও `file_put_contents()` ব্যর্থ হলে Error Handle করতে হবে।
+In the example above, \`$type\` and \`$filename\` must also be validated against Allowlisted Values. Symlinks must not be allowed to escape \`public/\`. Failures from \`mkdir()\` and \`file_put_contents()\` must be handled.
 
-## ৭.৪ getHeader() Example
+## 7.4 getHeader() Example
 
-``` php
+\`\`\`php
 function getHeader(?string $directory = null): void
 {
     $file = resolvePartial(
@@ -995,16 +926,15 @@ function getHeader(?string $directory = null): void
 
     require $file;
 }
-```
+\`\`\`
 
-`getFooter()`, `getSidebar()`, `getComponent()` এবং `getContent()` একই
-Resolver ব্যবহার করতে পারবে।
+\`getFooter()\`, \`getSidebar()\`, \`getComponent()\`, and \`getContent()\` may use the same Resolver.
 
-## ৭.৫ Auto-created Partial-এর Direct Access Protection
+## 7.5 Direct Access Protection for Auto-created Partials
 
 Bootstrap File:
 
-``` php
+\`\`\`php
 <?php
 
 define('APP_BOOTSTRAPPED', true);
@@ -1013,11 +943,11 @@ define('APP_BOOTSTRAPPED', true);
 // Load configuration
 // Load helpers
 // Initialize application
-```
+\`\`\`
 
-Auto-created `header.php`:
+Auto-created \`header.php\`:
 
-``` php
+\`\`\`php
 <?php
 
 if (!defined('APP_BOOTSTRAPPED')) {
@@ -1029,26 +959,23 @@ if (!defined('APP_BOOTSTRAPPED')) {
 <header>
     <!-- Header content -->
 </header>
-```
+\`\`\`
 
-`footer.php`, `sidebar.php`, `components` এবং `content`-এর প্রতিটি PHP
-File-এ একই ধরনের Guard থাকবে।
+Every PHP File inside \`footer.php\`, \`sidebar.php\`, \`components\`, and \`content\` must have the same type of Guard.
 
-Browser থেকে সরাসরি Request করলে নতুন PHP Request-এ Constant Defined
-থাকবে না, তাই Access Denied হবে।
+When requested directly from the Browser, the new PHP Request will not have the Constant Defined, so access will be denied.
 
-Web Server-level Blocking এবং PHP-level Guard---দুই স্তরের Protection
-থাকবে।
+There will be two layers of Protection: Web Server-level Blocking and PHP-level Guard.
 
 ------------------------------------------------------------------------
 
-# ৮. Static Asset Serving
+# 8. Static Asset Serving
 
-`public/admin/assets/` একটি Public Static Directory।
+\`public/admin/assets/\` is a Public Static Directory.
 
-এখানে থাকা CSS, JavaScript এবং Image Browser থেকে সরাসরি Serve হবে।
+CSS, JavaScript, and Image Files stored here will be served directly from the Browser.
 
-``` text
+\`\`\`text
 public/admin/assets/
 ├── css/
 │   └── admin.css
@@ -1056,11 +983,11 @@ public/admin/assets/
 │   └── admin.js
 └── images/
     └── logo.png
-```
+\`\`\`
 
-ব্যবহার:
+Usage:
 
-``` php
+\`\`\`php
 <link
     rel="stylesheet"
     href="<?= asset('admin/assets/css/admin.css') ?>"
@@ -1072,26 +999,23 @@ public/admin/assets/
     src="<?= asset('admin/assets/images/logo.png') ?>"
     alt="Logo"
 >
-```
+\`\`\`
 
-Static Asset-এর জন্য PHP Include বা Routing দরকার হবে না। Web Server
-সরাসরি File Serve করবে।
+PHP Include or Routing will not be required for Static Assets. The Web Server will serve the files directly.
 
 ------------------------------------------------------------------------
 
-# ৯. Composer Autoloading এবং Manual Require---দুটির স্বাধীনতা
+# 9. Freedom to Use Composer Autoloading or Manual Require
 
-`app/`-এর Controller, Model, Service এবং Helper Class-এর জন্য Composer
-PSR-4 Autoloading ব্যবহার করা হবে।
+Composer PSR-4 Autoloading will be used for Controller, Model, Service, and Helper Classes inside \`app/\`.
 
-তবে Developer চাইলে নিজের হাতে `require` বা `require_once` করেও File
-Load করতে পারবেন। দুই পদ্ধতি পাশাপাশি কাজ করতে হবে।
+However, developers may also load files manually using \`require\` or \`require_once\`. Both approaches must work side by side.
 
-## ৯.১ Composer Autoload Configuration
+## 9.1 Composer Autoload Configuration
 
-`composer.json`:
+\`composer.json\`:
 
-``` json
+\`\`\`json
 {
     "name": "tista-php/framework",
     "type": "project",
@@ -1100,37 +1024,37 @@ Load করতে পারবেন। দুই পদ্ধতি পাশ�
     },
     "autoload": {
         "psr-4": {
-            "App\\": "app/"
+            "App\\\\": "app/"
         },
         "files": [
             "app/Helpers/functions.php"
         ]
     }
 }
-```
+\`\`\`
 
-এরপর:
+Then:
 
-``` bash
+\`\`\`bash
 composer dump-autoload
-```
+\`\`\`
 
-## ৯.২ Autoload ব্যবহার
+## 9.2 Using Autoload
 
-ধরা যাক:
+Consider the following structure:
 
-``` text
+\`\`\`text
 app/
 └── Controllers/
     └── UserController.php
-```
+\`\`\`
 
-`UserController.php`:
+\`UserController.php\`:
 
-``` php
+\`\`\`php
 <?php
 
-namespace App\Controllers;
+namespace App\\Controllers;
 
 class UserController
 {
@@ -1139,83 +1063,78 @@ class UserController
         echo 'User Controller';
     }
 }
-```
+\`\`\`
 
-`public/admin/dashboard.php`:
+\`public/admin/dashboard.php\`:
 
-``` php
+\`\`\`php
 <?php
 
-use App\Controllers\UserController;
+use App\\Controllers\\UserController;
 
 $controller = new UserController();
 
 $controller->index();
-```
+\`\`\`
 
-এখানে Developer-কে `UserController.php` আলাদাভাবে Require করতে হবে না।
-Composer Autoloader Class ব্যবহার করার সময় File Load করবে।
+The Developer will not need to Require \`UserController.php\` separately. Composer Autoloader will load the file when the Class is used.
 
-## ৯.৩ Manual Require ব্যবহার
+## 9.3 Using Manual Require
 
-Developer চাইলে Composer Autoload ব্যবহার না করেও File নিজে Load করতে
-পারবেন:
+Developers may also load files manually without using Composer Autoload:
 
-``` php
+\`\`\`php
 <?php
 
 require_once BASEDIR . '/app/Controllers/UserController.php';
 
-$controller = new \App\Controllers\UserController();
+$controller = new \\App\\Controllers\\UserController();
 
 $controller->index();
-```
+\`\`\`
 
-এটিও কাজ করবে।
+This must also work.
 
-## ৯.৪ Autoload এবং Manual Require-এর Compatibility
+## 9.4 Compatibility Between Autoload and Manual Require
 
-এই দুই পদ্ধতি একসঙ্গে ব্যবহারযোগ্য হতে হবে।
+Both approaches must be usable together.
 
-কিছু নিয়ম:
+Some rules:
 
-1.  Composer PSR-4 Mapping সঠিক থাকতে হবে।
-2.  Namespace এবং Class Name PSR-4 Convention অনুযায়ী রাখতে হবে।
-3.  Manual Require-এ সঠিক File Path দিতে হবে।
-4.  একই File বারবার Load হওয়ার ঝুঁকি এড়াতে `require_once` ব্যবহার করা যাবে।
-5.  Framework-এর Core Class এবং Developer-এর Class-এর মধ্যে অপ্রয়োজনীয়
-    Coupling রাখা যাবে না।
+1. Composer PSR-4 Mapping must be correct.
+2. Namespace and Class Names must follow PSR-4 Convention.
+3. Manual Require must use the correct File Path.
+4. \`require_once\` may be used to avoid the risk of loading the same file multiple times.
+5. Unnecessary Coupling must not be introduced between Framework Core Classes and Developer Classes.
 
-**লক্ষ্য:** Composer Autoload হবে সুবিধাজনক Default; Manual Require
-ব্যবহারের স্বাধীনতাও থাকবে।
+**Goal:** Composer Autoload will be the convenient Default, while developers will retain the freedom to use Manual Require.
 
 ------------------------------------------------------------------------
 
-# ১০. Security এবং Development Rules
+# 10. Security and Development Rules
 
-Core-এ নিম্নলিখিত Security Principles অনুসরণ করতে হবে:
+The Core must follow these Security Principles:
 
-1.  PDO Prepared Statements।
-2.  SQL Identifier Validation।
-3.  Password Hashing এবং Verification।
-4.  Login-এর পর Session ID Regeneration।
-5.  Secure Session Cookie।
-6.  CSRF Protection।
-7.  Login Rate Limiting।
-8.  Server-side Role Authorization।
-9.  File Path Traversal Protection।
-10. Public Document Root Restriction।
-11. Internal PHP Files-এর Direct Access Protection।
-12. Error এবং Exception Handling।
-13. Production-এ Sensitive Error Output বন্ধ রাখা।
-14. Admin Panel-এর Protected Page-এ Authentication Check।
+1. PDO Prepared Statements.
+2. SQL Identifier Validation.
+3. Password Hashing and Verification.
+4. Session ID Regeneration after Login.
+5. Secure Session Cookies.
+6. CSRF Protection.
+7. Login Rate Limiting.
+8. Server-side Role Authorization.
+9. File Path Traversal Protection.
+10. Public Document Root Restriction.
+11. Direct Access Protection for Internal PHP Files.
+12. Error and Exception Handling.
+13. Disable Sensitive Error Output in Production.
+14. Authentication Checks on Protected Admin Panel Pages.
 
-Authentication এবং Authorization আলাদা বিষয়।
+Authentication and Authorization are two different concepts.
 
-`has_login()` শুধু Login Status যাচাই করবে। Admin Page-এর জন্য Role বা
-Permission Check আলাদাভাবে করতে হবে।
+\`has_login()\` will only check Login Status. Role or Permission Checks must be performed separately for Admin Pages.
 
-``` php
+\`\`\`php
 if (!has_login()) {
     redirect('/admin/login');
     exit;
@@ -1225,86 +1144,84 @@ if (!has_role('admin')) {
     http_response_code(403);
     exit('Access denied.');
 }
-```
+\`\`\`
 
 ------------------------------------------------------------------------
 
-# ১১. Development Roadmap
+# 11. Development Roadmap
 
 ## Phase 1: Core Development
 
--   Bootstrap।
--   Configuration Loader।
--   Folder Router।
--   Database Connection।
--   Database Helpers।
--   URL এবং Asset Helpers।
--   Partial Resolver।
--   Request Helpers।
+- Bootstrap.
+- Configuration Loader.
+- Folder Router.
+- Database Connection.
+- Database Helpers.
+- URL and Asset Helpers.
+- Partial Resolver.
+- Request Helpers.
 
-## Phase 2: Composer এবং Developer Helpers
+## Phase 2: Composer and Developer Helpers
 
--   Composer PSR-4 Autoloading।
--   Manual Require Compatibility।
--   Global Helper Loading।
--   Application Base Path Constant।
--   Error Handling।
+- Composer PSR-4 Autoloading.
+- Manual Require Compatibility.
+- Global Helper Loading.
+- Application Base Path Constant.
+- Error Handling.
 
 ## Phase 3: Authentication
 
--   Auth Engine।
--   Default User Schema।
--   Configurable Table Mapping।
--   Login / Logout।
--   Role Checking।
--   Session Security।
+- Auth Engine.
+- Default User Schema.
+- Configurable Table Mapping.
+- Login / Logout.
+- Role Checking.
+- Session Security.
 
 ## Phase 4: CLI
 
--   Artisan Entry Point।
--   Page Generator।
--   Controller Generator।
--   Migration Commands।
--   Development Server।
--   Optimize Clear।
+- Artisan Entry Point.
+- Page Generator.
+- Controller Generator.
+- Migration Commands.
+- Development Server.
+- Optimize Clear.
 
 ## Phase 5: Admin Module
 
--   Separate Composer Package।
--   Admin Template।
--   Login System।
--   Dashboard।
--   User Management।
--   Installation Script।
--   Database Migration।
--   Temporary Package Cleanup।
+- Separate Composer Package.
+- Admin Template.
+- Login System.
+- Dashboard.
+- User Management.
+- Installation Script.
+- Database Migration.
+- Temporary Package Cleanup.
 
-## Phase 6: Documentation এবং Release
+## Phase 6: Documentation and Release
 
--   Installation Guide।
--   Helper Function Documentation।
--   Database Documentation।
--   Admin Installation Guide।
--   Security Documentation।
--   Example Projects।
+- Installation Guide.
+- Helper Function Documentation.
+- Database Documentation.
+- Admin Installation Guide.
+- Security Documentation.
+- Example Projects.
 
 ------------------------------------------------------------------------
 
-# ১২. চূড়ান্ত Project Philosophy
+# 12. Final Project Philosophy
 
-Tista PHP কোনো Developer-কে নির্দিষ্ট Architecture অনুসরণ করতে বাধ্য
-করবে না।
+Tista PHP will not force any Developer to follow a specific Architecture.
 
--   কেউ চাইলে শুধু PHP Function ব্যবহার করে কাজ করবেন।
--   কেউ চাইলে Controller এবং Model তৈরি করবেন।
--   কেউ চাইলে Admin Panel Install করবেন।
--   কেউ চাইলে নিজের Admin Panel তৈরি করবেন।
--   কেউ চাইলে Framework-এর Authentication ব্যবহার করবেন।
--   কেউ চাইলে নিজের Authentication System লিখবেন।
--   কেউ Composer Autoload ব্যবহার করবেন।
--   কেউ প্রয়োজন অনুযায়ী Manual Require করবেন।
+- Developers may use only PHP Functions if they wish.
+- Developers may create Controllers and Models if they wish.
+- Developers may install the Admin Panel if they wish.
+- Developers may build their own Admin Panel if they wish.
+- Developers may use the Framework's Authentication if they wish.
+- Developers may write their own Authentication System if they wish.
+- Developers may use Composer Autoload.
+- Developers may use Manual Require whenever needed.
 
-Framework-এর দায়িত্ব হলো Repetitive Development Work কমানো এবং
-Developer-কে প্রয়োজনীয় Tools সরবরাহ করা।
+The responsibility of the Framework is to reduce Repetitive Development Work and provide Developers with the tools they need.
 
 **Write PHP. Build Faster. Stay in Control.**
