@@ -1,7 +1,5 @@
 # Tista PHP
 
-# Tista PHP
-
 ### Write PHP. Build Faster. Stay in Control.
 
 **Project Type:** Lightweight PHP Development Starter Kit / Boilerplate\
