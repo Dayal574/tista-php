@@ -357,35 +357,59 @@ Admin Panel-এর UI এবং Business Logic Developer সম্পূর্�
 
 ## ৩.৮ CLI / Artisan
 
-CLI Entry File হবে `artisan`।
+CLI Entry File হবে `artisan`.
 
-``` bash
+```bash
 php artisan
 ```
 
 প্রাথমিক Commands:
 
-``` bash
+```bash
 php artisan serve
 
 php artisan create:page about
-
 php artisan create:page admin/users
 
 php artisan create:controller UserController
+php artisan create:controller UserController --resource
+
+php artisan create:model User
+
+php artisan create:migration create_users_table
+
+php artisan create:seeder UserSeeder
 
 php artisan migrate
-
+php artisan migrate:status
 php artisan migrate:rollback
+
+php artisan db:seed
+php artisan db:seed UserSeeder
 
 php artisan install:admin
 
 php artisan optimize:clear
 ```
 
-Page Generator নতুন Directory এবং `index.php` তৈরি করবে। Generator-এ
-Directory Traversal Protection এবং Existing File Overwrite Protection
-থাকতে হবে।
+**প্রতিটি Command-এর উদ্দেশ্য:**
+
+- `create:page <path>`: তৈরি করবে `public/<path>/index.php`; `admin/users` দিলে তৈরি হবে `public/admin/users/index.php`.
+- `create:controller <name>`: তৈরি করবে `app/Controllers/`; `--resource` দিলে খালি `index/create/store/show/edit/update/destroy` Action Method তৈরি করবে; Route যুক্ত করবে না.
+- `create:model <name>`: তৈরি করবে `app/Models/`; কোনো ORM বা Active Record বাধ্যতামূলক নয়.
+- `create:migration <name>`: তৈরি করবে `database/migrations/`; এটি Execute করবে না.
+- `create:seeder <name>`: তৈরি করবে `database/seeders/`; নিজে থেকে Run করবে না.
+- `migrate`: শুধু Pending Migration চালাবে এবং Batch-সহ History রাখবে.
+- `migrate:status`: Pending/Applied অবস্থা দেখাবে; Schema পরিবর্তন করবে না.
+- `migrate:rollback`: শুধু সর্বশেষ Applied Migration Batch Rollback করবে.
+- `db:seed`: `DatabaseSeeder` থাকলে সেটি চালাবে; `db:seed UserSeeder` দিলে শুধু ওই Seeder চালাবে.
+- `install:admin`: Optional Admin Panel Install করবে.
+- `optimize:clear`: Framework-এর তৈরি Cache পরিষ্কার করবে.
+
+**গুরুত্বপূর্ণ — এগুলো ঐচ্ছিক সুবিধা:** Developer চাইলে Controller, Model, Migration ও Seeder ব্যবহার করবেন; চাইলে একটিও ব্যবহার করবেন না। শুধু PHP Function এবং Folder-based Page দিয়েও Application তৈরি করা যাবে। Framework কাউকে MVC, ORM, Controller বা Model ব্যবহার করতে বাধ্য করবে না।
+
+Migration Generate করলেই তা Execute হবে না এবং Seeder Generate করলেই তা Run হবে না। সব Generator-এ Directory Traversal Protection ও Existing File Overwrite Protection থাকতে হবে.
+
 
 ------------------------------------------------------------------------
 
@@ -1296,7 +1320,7 @@ Tista PHP কোনো Developer-কে নির্দিষ্ট Architecture
 করবে না।
 
 -   কেউ চাইলে শুধু PHP Function ব্যবহার করে কাজ করবেন।
--   কেউ চাইলে Controller এবং Model তৈরি করবেন।
+-   কেউ চাইলে Controller, Model, Migration এবং Seeder তৈরি ও ব্যবহার করবেন।
 -   কেউ চাইলে Admin Panel Install করবেন।
 -   কেউ চাইলে নিজের Admin Panel তৈরি করবেন।
 -   কেউ চাইলে Framework-এর Authentication ব্যবহার করবেন।
@@ -1644,33 +1668,59 @@ Developers will have complete freedom to modify the Admin Panel's UI and Busines
 
 ## 3.8 CLI / Artisan
 
-The CLI Entry File will be named \`artisan\`.
+The CLI Entry File will be named `artisan`.
 
-\`\`\`bash
+```bash
 php artisan
-\`\`\`
+```
 
 Initial Commands:
 
-\`\`\`bash
+```bash
 php artisan serve
 
 php artisan create:page about
-
 php artisan create:page admin/users
 
 php artisan create:controller UserController
+php artisan create:controller UserController --resource
+
+php artisan create:model User
+
+php artisan create:migration create_users_table
+
+php artisan create:seeder UserSeeder
 
 php artisan migrate
-
+php artisan migrate:status
 php artisan migrate:rollback
+
+php artisan db:seed
+php artisan db:seed UserSeeder
 
 php artisan install:admin
 
 php artisan optimize:clear
-\`\`\`
+```
 
-The Page Generator will create a new Directory and its \`index.php\`. It must include Directory Traversal Protection and Existing File Overwrite Protection.
+**Command responsibilities:**
+
+- `create:page <path>`: creates `public/<path>/index.php`; `admin/users` creates `public/admin/users/index.php`.
+- `create:controller <name>`: creates a Controller under `app/Controllers/`; `--resource` adds empty `index/create/store/show/edit/update/destroy` action stubs without registering routes.
+- `create:model <name>`: creates a plain PHP class under `app/Models/`; no ORM or Active Record is required.
+- `create:migration <name>`: creates a timestamped migration under `database/migrations/`; it does not execute it.
+- `create:seeder <name>`: creates a seeder under `database/seeders/`; it does not run automatically.
+- `migrate`: runs only pending migrations and records batches.
+- `migrate:status`: shows Pending/Applied state without schema changes.
+- `migrate:rollback`: rolls back only the latest applied migration batch.
+- `db:seed`: runs `DatabaseSeeder` if present; `db:seed UserSeeder` runs only that seeder.
+- `install:admin`: installs the optional Admin Panel.
+- `optimize:clear`: clears framework-generated cache.
+
+**Important — these are optional tools:** developers may use Controllers, Models, Migrations, and Seeders, or use none of them. An application can be built entirely with PHP functions and folder-based page entry points. Tista PHP must not force MVC, an ORM, Controllers, or Models.
+
+Generating a migration must not execute it; generating a seeder must not run it. Generators must prevent directory traversal and never overwrite existing files.
+
 
 ------------------------------------------------------------------------
 
