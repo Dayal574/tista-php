@@ -24,6 +24,7 @@ cd tista-php
 - Clean URLs map to each folder's `index.php`: `/` → `public/index.php`, `/about` → `public/about/index.php`, `/admin/users` → `public/admin/users/index.php`.
 - PHP entry filenames are not intended to be accessed directly; web-server rewrites serve clean URLs.
 - Function-based helpers provide reusable partials and database operations.
+- A global `e()` helper is planned for context-appropriate HTML escaping of untrusted values; it does not replace JavaScript, URL, CSS, or HTML sanitization.
 - PDO prepared statements are used internally for database operations.
 - A Laravel-inspired fluent Query Builder (`DB::table()`) is planned as an optional Core API; it will be available globally after bootstrap without requiring developers to use it.
 - Composer PSR-4 autoloading is the default for app classes, while `require_once` remains allowed.
@@ -39,6 +40,19 @@ getHeader();
 <main><h1>About Tista PHP</h1></main>
 <?php getFooter(); ?>
 ```
+
+### Example safe HTML output
+
+Database values and other untrusted data should be escaped when rendered into HTML text or quoted attributes:
+
+~~~php
+$user = getRow('users', ['id' => 10]);
+?>
+<h1><?= e($user['name'] ?? '') ?></h1>
+<input value="<?= e($user['email'] ?? '') ?>">
+~~~
+
+The planned `e()` helper uses HTML escaping. JavaScript data, URLs, CSS values, and intentionally allowed user-authored HTML require their own context-specific handling.
 
 ### Example database usage
 
