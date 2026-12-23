@@ -250,27 +250,246 @@ Document clearly that `has_login()` does not imply admin authorization.
 
 ### Phase 7 — CLI and migrations
 
-Create the `artisan` command entry point and implement commands in small increments, beginning with the commands explicitly listed in the specification:
+Implement the root `artisan` executable as Tista PHP's CLI entry point. The command names and behavior below are the required initial CLI contract; do not merely register command names or print placeholder messages. Each command must perform the stated operation and have automated tests.
 
+The required initial commands are:
+
+- `php artisan`
 - `php artisan serve`
-- `php artisan create:page about`
-- `php artisan create:page admin/users`
-- `php artisan create:controller UserController`
+- `php artisan create:page <path>`
+- `php artisan create:controller <name>`
 - `php artisan migrate`
 - `php artisan migrate:rollback`
 - `php artisan install:admin`
 - `php artisan optimize:clear`
 
-Requirements:
+#### 7.1 `php artisan` — command help
 
-- Validate command names and arguments.
-- Prevent directory traversal in generated paths.
-- Never overwrite existing user files without an explicit safe option and confirmation.
-- Migrations must track which migrations have run.
-- Rollback must only reverse the intended last migration batch or explicitly selected migration.
-- Do not run destructive schema changes without clear user intent.
-- Make CLI output useful and return correct process exit codes.
-- Do not claim a command is implemented until it has working tests.
+When no command is supplied, display the Tista PHP CLI name/version (when available), a concise usage line, and a list of implemented commands with one-line descriptions and examples.
+
+- Show only commands that are actually implemented.
+- Do not claim planned commands are available.
+- An unknown command or invalid argument must print a useful error and usage hint to STDERR and exit with a non-zero status.
+- A successful help request exits with status code 0.
+
+#### 7.2 `php artisan serve` — local development server
+
+Purpose: start PHP's built-in development web server with `public/` as the document root, so a developer can test the project without configuring Apache or Nginx first.
+
+Required behavior:
+
+1. Resolve the project root and verify that `public/` exists.
+2. Start PHP's built-in server with the document root set to the project's `public/` directory. Never expose the project root as the document root.
+3. Support clean folder-based URLs: `/` resolves to `public/index.php`, `/about` to `public/about/index.php`, and `/admin/users` to `public/admin/users/index.php`.
+4. Serve existing static files (CSS, JS, images, fonts, etc.) directly without routing them through a PHP page.
+5. Preserve query strings and HTTP methods.
+6. Do not make arbitrary PHP files executable. The development router must follow the same page-entry convention as production.
+7. Print the local URL and the effective host/port. Keep the server process running in the foreground and allow normal Ctrl+C shutdown.
+
+Use sensible defaults of host `127.0.0.1` and port `8000`. If host/port options are implemented, document their exact syntax and validate the port range; do not silently accept malformed values. The built-in server may need a dedicated router script to implement the clean-URL behavior. Keep that router script in a clearly named internal location and ensure it does not become a public route.
+
+This is a development server only. Print a clear warning that PHP's built-in server is not intended for production.
+
+#### 7.3 `php artisan create:page <path>` — generate a folder-based page
+
+Purpose: create a new public page using Tista PHP's folder-based routing convention.
+
+Examples and exact results:
+
+| Command | Required generated file |
+|---|---|
+| `php artisan create:page about` | `public/about/index.php` |
+| `php artisan create:page contact` | `public/contact/index.php` |
+| `php artisan create:page admin` | `public/admin/index.php` |
+| `php artisan create:page admin/users` | `public/admin/users/index.php` |
+| `php artisan create:page admin/users/create` | `public/admin/users/create/index.php` |
+
+Behavior:
+
+1. Require exactly one positional page path.
+2. Interpret the path as a path relative to `public/`, not as a filesystem path supplied by the user.
+3. Split nested paths into directory segments. Create the required directories recursively beneath `public/`.
+4. Create only the final page's `index.php`; do not create a PHP file named after the slug.
+5. The generated page must be a usable, minimal PHP page with the correct framework bootstrap include and a small editable HTML/PHP starter. Determine the canonical bootstrap include from the actual project implementation and use the same convention in every generated page. Do not guess a path or create a second bootstrap mechanism.
+6. The page must be reachable by its clean URL (for example, `/admin/users`) through the folder router and web-server rewrite convention. The browser URL must not contain `index.php`.
+7. The generated file must not bypass the framework bootstrap, request lifecycle, or `APP_BOOTSTRAPPED` initialization.
+8. Print the generated relative file path and corresponding clean URL after successful creation.
+
+Validation and safety:
+
+- Accept only documented safe URL path segments (letters, digits, hyphens, and underscores are sufficient for the initial implementation).
+- Reject empty segments, absolute paths, `.`, `..`, backslashes, null bytes, encoded traversal, drive prefixes, and any path that resolves outside the canonical `public/` root.
+- Do not accept a user-supplied filename or extension as part of the page path. The output filename is always `index.php`.
+- If the target `index.php` already exists, fail without changing it. Never overwrite existing pages.
+- If some parent directories already exist, reuse them safely; do not treat an existing parent directory alone as an error.
+- Create directories/files safely and handle permission, race, and write failures with a clear error.
+- Do not create files outside `public/`, including when symlinks exist in the requested path.
+- A failed generation must not leave a misleading success message or a partially written PHP file.
+
+#### 7.4 `php artisan create:controller <name>` — generate an application controller
+
+Purpose: generate an optional application Controller class. Controllers are not required for folder-based page routing; this command is a convenience for developers who choose to organize application logic with classes.
+
+For the required initial example:
+
+```bash
+php artisan create:controller UserController
+```
+
+Create:
+
+```text
+app/
+└── Controllers/
+    └── UserController.php
+```
+
+Required behavior:
+
+- Require exactly one controller class name.
+- Validate it as a legal PHP class name and require the `Controller` suffix for the initial command contract. Reject namespaces, path separators, extensions, and traversal input.
+- Create `app/Controllers/` if it does not exist.
+- Generate namespace `App\\Controllers` and class `UserController`, matching the project's Composer PSR-4 mapping.
+- Include strict types where the project uses them, a class-level PHPDoc, and a minimal example method such as `index(): void`. Do not invent a base Controller class or force inheritance unless one is actually part of the approved core.
+- Print the generated file path and fully qualified class name.
+- If the target file already exists, fail safely and do not overwrite it.
+- Do not create a route or public page automatically. Folder-based routing remains independent from optional Controller classes.
+
+The implementation must verify that the generated class can be autoloaded through Composer when the project autoloader is installed. Manual `require_once` compatibility must not be broken.
+
+#### 7.5 `php artisan migrate` — run pending database migrations
+
+Purpose: execute database migration files that have not yet been recorded as successfully applied.
+
+Required behavior:
+
+1. Load the project's configured database connection using the same configuration and PDO connection used by the framework.
+2. Discover migration files only from the canonical `database/migrations/` directory. Do not execute arbitrary PHP files from other directories.
+3. Use a dedicated migration history table to record each successfully applied migration and its batch. Create the history table safely if it does not exist.
+4. Run only pending migrations, in deterministic order (timestamp/name order).
+5. Record a migration as applied only after its migration operation succeeds.
+6. Print each migration name and whether it ran or was already applied. At the end, print a concise summary.
+7. If no pending migrations exist, exit successfully and report that the database is up to date.
+8. On failure, stop safely, report the failed migration, and return a non-zero exit code. Never record a failed migration as completed.
+9. Use transactions for migrations when the database engine and the migration's operations support transactional DDL. Do not falsely promise that every MySQL DDL operation can be rolled back; explain engine limitations in the documentation.
+10. Do not silently drop tables, truncate data, or perform destructive changes just because a migration file exists. Destructive migrations must be explicit and documented in the migration itself.
+
+Define and document one consistent migration file contract (for example, a migration class/object with explicit `up()` and `down()` operations). Do not mix multiple migration styles. Keep migration naming, discovery, execution, and history tracking covered by tests.
+
+#### 7.6 `php artisan migrate:rollback` — rollback the last migration batch
+
+Purpose: reverse the most recently applied migration batch, not every migration in the project.
+
+Required behavior:
+
+1. Read the migration history and identify the highest/latest applied batch.
+2. If no migration has been applied, report that there is nothing to roll back and exit successfully.
+3. Run the selected batch's `down()` operations in reverse migration order.
+4. Remove a migration's history record only after its rollback succeeds.
+5. Stop on the first failure, report the migration, preserve accurate history for operations that did not successfully roll back, and exit non-zero.
+6. Never roll back all batches by default.
+7. Never drop unrelated tables or delete user data outside the explicit `down()` implementation.
+8. Document that rollback depends on each migration having a correct `down()` operation and that some database DDL cannot be transactionally reversed.
+
+Do not add options such as `--step`, `--all`, or a migration-name selector unless they are separately specified, implemented, tested, and documented. The initial required behavior is the last batch only.
+
+#### 7.7 `php artisan install:admin` — install the optional Admin Panel
+
+Purpose: install the separately distributed Admin Panel into the current project as editable, developer-owned source files. The Admin Panel is not part of the base framework and must not become a mandatory runtime dependency.
+
+The intended installation lifecycle is:
+
+1. **Preflight checks**
+   - Verify the command is run from a valid Tista PHP project root.
+   - Verify Composer is available and the project has a valid `composer.json`.
+   - Verify required project directories and writable destinations.
+   - Check whether the Admin Panel is already installed by reading its installation manifest and checking its expected files/schema.
+   - If an installation already exists, do not start a second installation or overwrite anything. Print a clear already-installed/repair guidance message.
+
+2. **Temporarily install the Admin package**
+   - Use Composer to temporarily require `tista-php/framework-admin`.
+   - Do not hardcode a vendor directory path. Locate the installed package through Composer metadata/APIs or a robust package-discovery mechanism.
+   - Capture Composer output and exit status. If Composer fails, stop and report the actual failure without pretending installation succeeded.
+   - Do not remove or modify unrelated Composer dependencies.
+
+3. **Run the package installer**
+   - Execute the package's documented installer entry point/API. The package must publish files into the current project root, not into the package's own vendor directory.
+   - Publish the Admin Panel's PHP pages and reusable files under `public/admin/`, its static CSS/JS/images under `public/admin/assets/`, and its required configuration/migrations into their approved project locations.
+   - Keep the published directory layout compatible with Tista PHP folder routing and the partial/component/content resolver.
+   - Publish only files owned by the Admin package. Do not publish or expose package internals or vendor-only runtime code.
+
+4. **Protect developer files**
+   - Never overwrite an existing file, even if it appears to be a default Admin file.
+   - If a destination already exists, stop or report a per-file conflict and preserve the existing content.
+   - Do not silently merge or replace customized PHP, CSS, JS, image, configuration, or migration files.
+   - Make the operation recoverable after partial publication and report exactly which files were published and which conflicted.
+
+5. **Validate database and run migrations**
+   - Load the project's configured PDO connection.
+   - Validate required tables/columns and migration prerequisites before changing schema.
+   - Run only the Admin module's required migrations using the framework's migration mechanism or the package's documented installer integration.
+   - Never drop, truncate, or overwrite existing user data.
+   - If an incompatible schema is found, stop with a clear diagnostic; do not disguise it as a login failure or attempt a destructive repair.
+   - Do not claim the Admin Panel is installed until required migrations have completed successfully.
+
+6. **Create the initial Admin account securely**
+   - Prompt interactively for the required account details and password, hiding password input where supported.
+   - Validate the input and use `password_hash()` with `PASSWORD_DEFAULT`.
+   - Never ship or generate a known default password, hardcoded credentials, or a publicly printed password.
+   - If the command runs non-interactively and required credentials are unavailable, stop safely and explain how to rerun interactively or use a separately documented secure input mechanism.
+   - Do not create duplicate privileged accounts on a retry.
+
+7. **Write installation metadata**
+   - Only after publication, schema validation/migrations, and initial account creation succeed, write the Admin installation manifest under `storage/modules/admin.json`.
+   - Record useful non-secret metadata such as module name, installed package version, installation timestamp, and completion status.
+   - Never store the admin password, password hash, database credentials, or other secrets in the manifest.
+   - Write the manifest atomically and validate it before reporting success.
+
+8. **Remove the temporary Composer package**
+   - After all package-provided installation work has finished, remove the temporary `tista-php/framework-admin` Composer requirement.
+   - Verify Composer removal and regenerated autoload state. Do not assume the remove command succeeded.
+   - The published runtime PHP files must continue working without loading classes or runtime dependencies from the removed Admin package.
+   - If cleanup fails, report that the source/schema installation may be complete but temporary package cleanup is incomplete; provide a safe recovery instruction. Do not falsely report a fully clean installation.
+
+9. **Final verification**
+   - Verify expected Admin entry files, assets, manifest, migration state, and initial account.
+   - Print a clear summary of what succeeded and any incomplete recovery step.
+   - Return a non-zero exit status if the installation is incomplete.
+
+Important product rules:
+
+- The published Admin Panel source becomes the developer's own project code and may be freely customized.
+- There is no automatic Admin update mechanism. Updating vendor package files over developer changes is not allowed.
+- Do not implement an automatic uninstall that deletes developer-modified files or user data.
+- Reinstall must never overwrite customized files or duplicate the initial privileged account.
+- A failed installation must leave enough state/diagnostics for safe manual recovery; do not blindly delete published files or roll back user data to simulate a clean state.
+
+#### 7.8 `php artisan optimize:clear` — clear framework-generated cache
+
+Purpose: remove generated cache artifacts that Tista PHP itself can safely rebuild.
+
+Required behavior:
+
+- Clear only documented Tista PHP framework cache files/directories, such as compiled configuration, route/metadata cache, or other cache artifacts that the implementation actually creates.
+- Do not delete application source files, public pages, Admin customizations, Composer dependencies, migration files/history, database records, user uploads, logs, sessions, or arbitrary files under `storage/`.
+- Do not assume Laravel cache directories or command semantics. Define Tista PHP's own cache paths and clear only those.
+- If a cache type has not been implemented, do not claim it was cleared.
+- Report which cache categories were cleared and whether any failed.
+- If there is no generated cache to clear, exit successfully and report that no cache files were found.
+- Never recursively empty the entire `storage/` directory.
+
+#### 7.9 Shared CLI rules
+
+- Parse command names and arguments explicitly. Reject unknown commands, missing arguments, extra positional arguments, and malformed options with actionable usage text.
+- Resolve all project paths from the actual project root, never from the shell's current working directory alone after project-root discovery.
+- Prevent path traversal, symlink escapes, and unsafe writes in every generator/installer.
+- Never overwrite existing user files by default. No implicit force mode.
+- Keep standard output for progress/success and standard error for failures/diagnostics.
+- Return process exit code 0 only when the requested operation succeeds; use non-zero codes for validation, configuration, filesystem, database, Composer, or installation failures.
+- Do not print secrets, passwords, environment values, database credentials, or full sensitive exception traces.
+- Make commands safe to run repeatedly where that is meaningful. A repeated page/controller generation must not overwrite; repeated migration must skip applied migrations; repeated Admin installation must detect existing state.
+- Add automated tests for success, invalid input, existing targets, path traversal, filesystem failures, database failures, and command exit codes as applicable.
+- Do not claim a command is implemented until its real operation and tests are complete.
 
 ### Phase 8 — Optional Admin Panel installer
 
@@ -1001,7 +1220,24 @@ authRole(): ?string
 - Never expose password hashes in `authUser()`.
 - Authentication and authorization must be checked server-side on every protected action.
 
-### 4.6 PHPDoc and @directive requirements for every source file
+### 4.6 Artisan CLI — command contract reference
+
+The command-level normative behavior is defined in **Phase 7 — CLI and migrations** above. This section is a compact API index for implementation and documentation consistency.
+
+| Command | Required input | Main effect | Success result |
+|---|---|---|---|
+| `php artisan` | None | Show help and implemented commands | Help text; exit 0 |
+| `php artisan serve` | None; optional documented host/port options | Start development server with `public/` document root and clean folder URLs | Foreground server process |
+| `php artisan create:page <path>` | One relative page path, e.g. `about` or `admin/users` | Create `public/<path>/index.php` | Print generated file and clean URL |
+| `php artisan create:controller <name>` | One class name ending in `Controller` | Create `app/Controllers/<name>.php` in `App\\Controllers` namespace | Print file path and FQCN |
+| `php artisan migrate` | None | Run unapplied migrations from `database/migrations/` and record them | Migration summary |
+| `php artisan migrate:rollback` | None | Reverse only the latest applied migration batch | Rollback summary |
+| `php artisan install:admin` | Interactive prompts for secure initial account details | Temporarily install Admin package, publish editable source/assets, migrate safely, create admin, write manifest, remove temporary package | Installation verification summary |
+| `php artisan optimize:clear` | None | Clear only Tista-generated cache artifacts | Cache-clear summary |
+
+Do not add command aliases, extra generators, destructive flags, or undocumented options just because another framework provides them. Any additional command must be approved, documented with exact input/output behavior, and tested before being advertised.
+
+### 4.7 PHPDoc and @directive requirements for every source file
 
 Every framework-owned PHP source file must be understandable without relying on the agent's memory. Add structured comments consistently.
 
