@@ -346,7 +346,8 @@ app/
 
 Required behavior:
 
-- Require exactly one controller class name.
+- Require exactly one controller class name, with optional documented `--resource` flag.
+- With `--resource`, generate empty `index()`, `create()`, `store()`, `show()`, `edit()`, `update()`, and `destroy()` action stubs only; do not implement business logic or register routes.
 - Validate it as a legal PHP class name and require the `Controller` suffix for the initial command contract. Reject namespaces, path separators, extensions, and traversal input.
 - Create `app/Controllers/` if it does not exist.
 - Generate namespace `App\\Controllers` and class `UserController`, matching the project's Composer PSR-4 mapping.
@@ -357,7 +358,54 @@ Required behavior:
 
 The implementation must verify that the generated class can be autoloaded through Composer when the project autoloader is installed. Manual `require_once` compatibility must not be broken.
 
-#### 7.5 `php artisan migrate` — run pending database migrations
+#### 7.5 `php artisan create:model <name>` — generate an optional Model
+
+Generate a plain class at `app/Models/<Name>.php` (example: `php artisan create:model User`). Validate one legal class name, create the directory when needed, use namespace `App\\Models`, include PHPDoc/directives, and never overwrite. A Model is optional: do not require MVC, inheritance, Active Record, or an ORM. Do not assume a table or create a migration automatically.
+
+#### 7.6 `php artisan create:migration <name>` — generate a migration
+
+Example: `php artisan create:migration create_users_table`. Create a timestamp-prefixed file under `database/migrations/`, such as `20261222153000_create_users_table.php`. Accept one safe lowercase snake_case name only; reject traversal, separators, extensions, and invalid characters. Handle timestamp collisions safely and never overwrite. Generate but do not execute the migration. Include PDO import, PHPDoc, and directives; the default body must not perform destructive SQL.
+
+**Single migration contract:** every migration file returns an anonymous object exposing `up(PDO $pdo): void` and `down(PDO $pdo): void`. The runner validates both methods and invokes them with the configured PDO connection. Do not mix migration formats.
+
+```php
+return new class {
+    public function up(PDO $pdo): void { /* Apply migration. */ }
+    public function down(PDO $pdo): void { /* Reverse migration. */ }
+};
+```
+
+#### 7.7 `php artisan create:seeder <name>` — generate a seeder
+
+Example: `php artisan create:seeder UserSeeder`. Create `database/seeders/UserSeeder.php`. Validate one legal name ending in `Seeder`; reject paths, namespaces, extensions, and traversal. Generate a file returning an object with `run(PDO $pdo): void`; include PDO import, PHPDoc, and directives. Do not insert default users/passwords or fake production data. Never overwrite an existing seeder.
+
+```php
+return new class {
+    public function run(PDO $pdo): void
+    {
+        // Insert data with prepared statements.
+    }
+};
+```
+
+Seeders must use prepared statements for values. Do not assume every seeder is idempotent and do not promise that migration rollback reverses seed data.
+
+#### 7.8 `php artisan db:seed [name]` — execute seeders
+
+Examples: `php artisan db:seed` and `php artisan db:seed UserSeeder`.
+
+- Without a name, run only `database/seeders/DatabaseSeeder.php`; if absent, report that no default seeder exists. Never silently run every seeder.
+- With a name, run only the exact matching file in `database/seeders/`.
+- Validate names and canonical paths; prevent traversal and symlink escape.
+- Validate the returned object's `run(PDO $pdo): void` method and pass the configured PDO.
+- Do not run seeders automatically during migrations, web requests, or ordinary Admin installation.
+- Fail with a non-zero exit code and useful diagnostic without leaking secrets.
+
+#### 7.9 `php artisan migrate:status` — inspect migration status
+
+List discovered migration files as Pending or Applied and show batch numbers where available. This command must not execute migration methods or modify schema. If the history table does not exist, show discovered migrations as Pending without creating the table. Show a clear empty state when no migration files exist.
+
+#### 7.10 `php artisan migrate` — run pending database migrations
 
 Purpose: execute database migration files that have not yet been recorded as successfully applied.
 
@@ -376,7 +424,7 @@ Required behavior:
 
 Define and document one consistent migration file contract (for example, a migration class/object with explicit `up()` and `down()` operations). Do not mix multiple migration styles. Keep migration naming, discovery, execution, and history tracking covered by tests.
 
-#### 7.6 `php artisan migrate:rollback` — rollback the last migration batch
+#### 7.11 `php artisan migrate:rollback` — rollback the last migration batch
 
 Purpose: reverse the most recently applied migration batch, not every migration in the project.
 
@@ -393,7 +441,7 @@ Required behavior:
 
 Do not add options such as `--step`, `--all`, or a migration-name selector unless they are separately specified, implemented, tested, and documented. The initial required behavior is the last batch only.
 
-#### 7.7 `php artisan install:admin` — install the optional Admin Panel
+#### 7.12 `php artisan install:admin` — install the optional Admin Panel
 
 Purpose: install the separately distributed Admin Panel into the current project as editable, developer-owned source files. The Admin Panel is not part of the base framework and must not become a mandatory runtime dependency.
 
@@ -464,7 +512,7 @@ Important product rules:
 - Reinstall must never overwrite customized files or duplicate the initial privileged account.
 - A failed installation must leave enough state/diagnostics for safe manual recovery; do not blindly delete published files or roll back user data to simulate a clean state.
 
-#### 7.8 `php artisan optimize:clear` — clear framework-generated cache
+#### 7.13 `php artisan optimize:clear` — clear framework-generated cache
 
 Purpose: remove generated cache artifacts that Tista PHP itself can safely rebuild.
 
@@ -478,7 +526,7 @@ Required behavior:
 - If there is no generated cache to clear, exit successfully and report that no cache files were found.
 - Never recursively empty the entire `storage/` directory.
 
-#### 7.9 Shared CLI rules
+#### 7.14 Shared CLI rules
 
 - Parse command names and arguments explicitly. Reject unknown commands, missing arguments, extra positional arguments, and malformed options with actionable usage text.
 - Resolve all project paths from the actual project root, never from the shell's current working directory alone after project-root discovery.
@@ -824,27 +872,9 @@ Document clearly that `has_login()` does not imply admin authorization.
 
 ### Phase 7 — CLI and migrations
 
-Create the `artisan` command entry point and implement commands in small increments, beginning with the commands explicitly listed in the specification:
+Implement the complete optional Artisan toolset defined in the detailed Phase 7 command contracts earlier in this document. Required command families include page, Controller, Model, Migration, and Seeder generators; migration execution/status/rollback; seeder execution; local development server; Admin installation; and cache clearing.
 
-- `php artisan serve`
-- `php artisan create:page about`
-- `php artisan create:page admin/users`
-- `php artisan create:controller UserController`
-- `php artisan migrate`
-- `php artisan migrate:rollback`
-- `php artisan install:admin`
-- `php artisan optimize:clear`
-
-Requirements:
-
-- Validate command names and arguments.
-- Prevent directory traversal in generated paths.
-- Never overwrite existing user files without an explicit safe option and confirmation.
-- Migrations must track which migrations have run.
-- Rollback must only reverse the intended last migration batch or explicitly selected migration.
-- Do not run destructive schema changes without clear user intent.
-- Make CLI output useful and return correct process exit codes.
-- Do not claim a command is implemented until it has working tests.
+Controllers, Models, Migrations, and Seeders are optional developer tools, not application runtime requirements. Keep command behavior, generated file contracts, validation, safety rules, and tests synchronized with the detailed specifications.
 
 ### Phase 8 — Optional Admin Panel installer
 
@@ -1222,20 +1252,27 @@ authRole(): ?string
 
 ### 4.6 Artisan CLI — command contract reference
 
-The command-level normative behavior is defined in **Phase 7 — CLI and migrations** above. This section is a compact API index for implementation and documentation consistency.
+Detailed behavior is defined in **Phase 7 — CLI and migrations**. Keep this table synchronized with implementation and CLI help.
 
-| Command | Required input | Main effect | Success result |
-|---|---|---|---|
-| `php artisan` | None | Show help and implemented commands | Help text; exit 0 |
-| `php artisan serve` | None; optional documented host/port options | Start development server with `public/` document root and clean folder URLs | Foreground server process |
-| `php artisan create:page <path>` | One relative page path, e.g. `about` or `admin/users` | Create `public/<path>/index.php` | Print generated file and clean URL |
-| `php artisan create:controller <name>` | One class name ending in `Controller` | Create `app/Controllers/<name>.php` in `App\\Controllers` namespace | Print file path and FQCN |
-| `php artisan migrate` | None | Run unapplied migrations from `database/migrations/` and record them | Migration summary |
-| `php artisan migrate:rollback` | None | Reverse only the latest applied migration batch | Rollback summary |
-| `php artisan install:admin` | Interactive prompts for secure initial account details | Temporarily install Admin package, publish editable source/assets, migrate safely, create admin, write manifest, remove temporary package | Installation verification summary |
-| `php artisan optimize:clear` | None | Clear only Tista-generated cache artifacts | Cache-clear summary |
+| Command | Input | Main effect |
+|---|---|---|
+| `php artisan` | None | Show help for implemented commands |
+| `php artisan serve` | None; documented optional host/port | Start local server with `public/` as document root |
+| `php artisan create:page <path>` | Relative page path | Create `public/<path>/index.php` |
+| `php artisan create:controller <name> [--resource]` | Controller name | Generate optional Controller; optionally scaffold resource action stubs |
+| `php artisan create:model <name>` | Model name | Generate plain optional class under `app/Models/`; no ORM implied |
+| `php artisan create:migration <name>` | Safe snake_case name | Generate timestamped migration under `database/migrations/` |
+| `php artisan create:seeder <name>` | Name ending in `Seeder` | Generate seeder under `database/seeders/` |
+| `php artisan migrate` | None | Run pending migrations and record batches |
+| `php artisan migrate:status` | None | Display Pending/Applied state without schema changes |
+| `php artisan migrate:rollback` | None | Roll back only the latest applied batch |
+| `php artisan db:seed [name]` | Optional seeder name | Run `DatabaseSeeder` or the explicitly named seeder |
+| `php artisan install:admin` | Secure interactive initial account details | Install optional Admin source/assets, migrate safely, create account, write manifest, clean temporary package |
+| `php artisan optimize:clear` | None | Clear only Tista-generated cache artifacts |
 
-Do not add command aliases, extra generators, destructive flags, or undocumented options just because another framework provides them. Any additional command must be approved, documented with exact input/output behavior, and tested before being advertised.
+**Optional-by-design:** developers may use any subset of these tools or none. They may write procedural PHP directly in page entry files, create their own classes, manage schema/data manually, or use another architecture. Never force Controllers, Models, Migrations, or Seeders on an application.
+
+Do not add undocumented aliases or destructive flags. Any additional command requires an exact contract, safety rules, tests, and documentation. CLI help must list only implemented commands.
 
 ### 4.7 PHPDoc and @directive requirements for every source file
 
