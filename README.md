@@ -25,6 +25,7 @@ cd tista-php
 - PHP entry filenames are not intended to be accessed directly; web-server rewrites serve clean URLs.
 - Function-based helpers provide reusable partials and database operations.
 - PDO prepared statements are used internally for database operations.
+- A Laravel-inspired fluent Query Builder (`DB::table()`) is planned as an optional Core API; it will be available globally after bootstrap without requiring developers to use it.
 - Composer PSR-4 autoloading is the default for app classes, while `require_once` remains allowed.
 - Authentication and authorization are separate checks.
 - The Admin Panel is an optional module that publishes editable source code into the application.
@@ -41,11 +42,22 @@ getHeader();
 
 ### Example database usage
 
+After the application bootstrap has loaded, developers will be able to choose either the function-based helpers or the optional fluent Query Builder:
+
 ```php
+// Function-based API
 $user = getRow('users', ['id' => 10]);
 $activeUsers = getAll('users', ['status' => 1]);
 $result = dbquery('SELECT * FROM users WHERE status = ?', [1]);
+
+// Optional Query Builder API
+$users = DB::table('users')
+    ->select('id', 'name')
+    ->where('active', 1)
+    ->get();
 ```
+
+The Query Builder is planned as a PDO-backed SQL builder, not a mandatory ORM. It will use prepared statements and validated SQL identifiers. The global `DB` facade will be available after bootstrap in public page files, Controllers, and Services.
 
 ### Example authentication check
 
@@ -61,4 +73,4 @@ if (!has_role('admin')) {
 }
 ```
 
-These functions are intended APIs, not currently shipped runtime code. Refer to [`to-do.md`](to-do.md) for the complete architecture, folder layout, Apache/Nginx guidance, partial resolver rules, security requirements and roadmap.
+These functions and the Query Builder are intended APIs, not currently shipped runtime code. Refer to [`to-do.md`](to-do.md) for the complete architecture, folder layout, Apache/Nginx guidance, partial resolver rules, Query Builder contract, advanced `create:page --layout` / `--static` scaffolding, security requirements and roadmap.
