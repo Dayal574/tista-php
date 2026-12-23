@@ -3,12 +3,12 @@
 ### Write PHP. Build Faster. Stay in Control.
 
 **Project Type:** Lightweight PHP Development Starter Kit / Boilerplate\
-**Composer Package:** \`tista-php/framework\`\
+**Composer Package:** `tista-php/framework`\
 **Initial PHP Target:** PHP 8.4+\
 **Database:** MySQL / MariaDB\
 **Architecture:** Function-based Developer API, OOP-powered Core\
 **Routing:** Folder-based PHP Routing\
-**Web Root:** \`public/\`
+**Web Root:** `public/`
 
 ------------------------------------------------------------------------
 
@@ -75,39 +75,39 @@ The Admin Panel, Mail System, Media Manager, and similar features will not be in
 
 ## 3.2 Create a Project with Composer
 
-\`\`\`bash
+```bash
 composer create-project tista-php/framework my-project
 cd my-project
-\`\`\`
+```
 
 After that, developers will be able to start working by creating PHP pages directly.
 
 ## 3.3 Folder-based Routing
 
-The \`index.php\` file in every Public Directory will act as that directory's Entry Point.
+The `index.php` file in every Public Directory will act as that directory's Entry Point.
 
 Example:
 
 | URL | PHP file to execute |
 |---|---|
-| \`/\` | \`public/index.php\` |
-| \`/about\` | \`public/about/index.php\` |
-| \`/contact\` | \`public/contact/index.php\` |
-| \`/admin\` | \`public/admin/index.php\` |
-| \`/admin/login\` | \`public/admin/login/index.php\` |
-| \`/admin/users\` | \`public/admin/users/index.php\` |
+| `/` | `public/index.php` |
+| `/about` | `public/about/index.php` |
+| `/contact` | `public/contact/index.php` |
+| `/admin` | `public/admin/index.php` |
+| `/admin/login` | `public/admin/login/index.php` |
+| `/admin/users` | `public/admin/users/index.php` |
 
-PHP files must not be executed by directly including \`index.php\` in the URL.
+PHP files must not be executed by directly including `index.php` in the URL.
 
 Examples:
 
-- \`example.com/\` will work.
-- \`example.com/about\` will work.
-- \`example.com/admin\` will work.
-- Direct access to \`example.com/index.php\` will not be allowed.
-- Direct access to \`example.com/admin/index.php\` will not be allowed.
+- `example.com/` will work.
+- `example.com/about` will work.
+- `example.com/admin` will work.
+- Direct access to `example.com/index.php` will not be allowed.
+- Direct access to `example.com/admin/index.php` will not be allowed.
 
-The Web Server will internally rewrite the URL to the corresponding \`index.php\`. There will be no need to show the PHP filename in the browser's request URL.
+The Web Server will internally rewrite the URL to the corresponding `index.php`. There will be no need to show the PHP filename in the browser's request URL.
 
 A separate Controller or View will not be mandatory. Developers will be able to write business logic and HTML directly in PHP pages.
 
@@ -115,13 +115,13 @@ A separate Controller or View will not be mandatory. Developers will be able to 
 
 Each Public Directory may contain the following folders as needed:
 
-- \`partials/\`
-- \`components/\`
-- \`content/\`
+- `partials/`
+- `components/`
+- `content/`
 
 Example:
 
-\`\`\`text
+```text
 public/
 ├── index.php
 ├── partials/
@@ -137,28 +137,28 @@ public/
     │   └── pagination.php
     └── content/
         └── dashboard.php
-\`\`\`
+```
 
-\`public/admin/index.php\`:
+`public/admin/index.php`:
 
-\`\`\`php
+```php
 <?php
 
 getHeader();
 getSidebar();
 getContent('dashboard');
 getFooter();
-\`\`\`
+```
 
-If no Directory Parameter is provided, the Partial Resolver will start searching in the directory of the currently executing page. If the file is not found, it will continue searching through parent directories up to \`public/\`.
+If no Directory Parameter is provided, the Partial Resolver will start searching in the directory of the currently executing page. If the file is not found, it will continue searching through parent directories up to `public/`.
 
-\`public/\` is the highest allowed boundary. No file may be searched for or created outside it.
+`public/` is the highest allowed boundary. No file may be searched for or created outside it.
 
 ## 3.5 Database Helper Functions
 
 A function-based Database API built on PDO and Prepared Statements.
 
-\`\`\`php
+```php
 insert('users', [
     'name' => 'Tista',
     'username' => 'dayal',
@@ -185,20 +185,20 @@ $result = dbquery(
     'SELECT * FROM users WHERE status = ?',
     [1]
 );
-\`\`\`
+```
 
 Potential Helpers:
 
-- \`insert()\`
-- \`update()\`
-- \`delete()\`
-- \`getRow()\`
-- \`getAll()\`
-- \`getValue()\`
-- \`countRows()\`
-- \`exists()\`
-- \`dbquery()\`
-- \`dbtransaction()\`
+- `insert()`
+- `update()`
+- `delete()`
+- `getRow()`
+- `getAll()`
+- `getValue()`
+- `countRows()`
+- `exists()`
+- `dbquery()`
+- `dbtransaction()`
 
 Security and Behavior:
 
@@ -215,7 +215,7 @@ The Core will include an Authentication Engine.
 
 Initial API:
 
-\`\`\`php
+```php
 authUser();
 
 has_login();
@@ -225,21 +225,21 @@ attempt($username, $password);
 logout();
 
 has_role('admin');
-\`\`\`
+```
 
 Additional helpers may be introduced in the future as needed:
 
-\`\`\`php
+```php
 has_permission('users.edit');
 authId();
 authRole();
-\`\`\`
+```
 
 ### Default User Schema
 
 A Default Schema will be provided for the Admin Panel and Core Auth API:
 
-\`\`\`sql
+```sql
 CREATE TABLE users (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
@@ -251,7 +251,7 @@ CREATE TABLE users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-\`\`\`
+```
 
 This is a Default Convention, not a mandatory Schema.
 
@@ -259,7 +259,7 @@ Developers will be able to define their own Table and Column Mapping through Con
 
 Example:
 
-\`\`\`php
+```php
 // config/auth.php
 
 return [
@@ -274,9 +274,9 @@ return [
         'status'   => 'active',
     ],
 ];
-\`\`\`
+```
 
-The same Auth API will therefore work with an \`admin\` table instead of the default \`users\` table.
+The same Auth API will therefore work with an `admin` table instead of the default `users` table.
 
 If a required Table or Column is missing, the system must throw a clear Configuration/Schema Exception. An invalid schema must not be reported as an ordinary Login Failure.
 
@@ -284,13 +284,13 @@ If a required Table or Column is missing, the system must throw a clear Configur
 
 The Admin Panel will not be included with the Base Project. Developers can install it when needed:
 
-\`\`\`bash
+```bash
 php artisan install:admin
-\`\`\`
+```
 
 Installer responsibilities:
 
-1. Temporarily install the \`tista-php/framework-admin\` Package through Composer.
+1. Temporarily install the `tista-php/framework-admin` Package through Composer.
 2. Run the package Installer.
 3. Publish the required PHP Files.
 4. Copy CSS, JS, and Image Assets.
@@ -301,13 +301,13 @@ Installer responsibilities:
 
 Proposed Package Flow:
 
-\`\`\`bash
+```bash
 composer require tista-php/framework-admin
 
 # After publishing, migrations, and setup complete successfully
 
 composer remove tista-php/framework-admin
-\`\`\`
+```
 
 The package will act only as an Installation Source. Published Runtime Files must not depend on any Class or Runtime Dependency from the removed package.
 
@@ -329,15 +329,15 @@ Developers will have complete freedom to modify the Admin Panel's UI and Busines
 
 ## 3.8 CLI / Artisan
 
-The CLI Entry File will be named \`artisan\`.
+The CLI Entry File will be named `artisan`.
 
-\`\`\`bash
+```bash
 php artisan
-\`\`\`
+```
 
 Initial Commands:
 
-\`\`\`bash
+```bash
 php artisan serve
 
 php artisan create:page about
@@ -353,15 +353,15 @@ php artisan migrate:rollback
 php artisan install:admin
 
 php artisan optimize:clear
-\`\`\`
+```
 
-The Page Generator will create a new Directory and its \`index.php\`. It must include Directory Traversal Protection and Existing File Overwrite Protection.
+The Page Generator will create a new Directory and its `index.php`. It must include Directory Traversal Protection and Existing File Overwrite Protection.
 
 ------------------------------------------------------------------------
 
 # 4. Proposed Project Folder Structure
 
-\`\`\`text
+```text
 my-project/
 │
 ├── app/
@@ -462,96 +462,96 @@ my-project/
 ├── artisan
 ├── composer.json
 └── README.md
-\`\`\`
+```
 
-**Important:** There will be no separate \`views/\` Folder. PHP Pages and their Reusable UI Files will remain inside their respective Public Directories.
+**Important:** There will be no separate `views/` Folder. PHP Pages and their Reusable UI Files will remain inside their respective Public Directories.
 
 ------------------------------------------------------------------------
 
 # 5. Responsibilities of Folders and Files
 
-## \`app/\`
+## `app/`
 
 Application-specific Code belonging to the Developer.
 
 Developers may keep Controllers, Models, Services, and their own Helper Functions here. OOP will not be mandatory.
 
-## \`config/\`
+## `config/`
 
 Project Configuration:
 
-- \`app.php\`: Application Name, Base URL, Timezone, etc.
-- \`database.php\`: Database Connection.
-- \`auth.php\`: Authentication Table and Column Mapping.
-- \`modules.php\`: Installed Module Information.
+- `app.php`: Application Name, Base URL, Timezone, etc.
+- `database.php`: Database Connection.
+- `auth.php`: Authentication Table and Column Mapping.
+- `modules.php`: Installed Module Information.
 
-## \`core/\`
+## `core/`
 
 The Internal Engine of the Starter Kit.
 
 It will contain the implementation of Routing, Database, Authentication, Request, and Helpers.
 
-## \`core/Auth/\`
+## `core/Auth/`
 
 The Authentication Engine. It will handle Login, Logout, Current User, Role Checking, and Schema Mapping.
 
-## \`core/Database/\`
+## `core/Database/`
 
 The internal implementation of the PDO Connection and Database Helpers.
 
-## \`core/Routing/\`
+## `core/Routing/`
 
-It will resolve the URL to the corresponding Public Directory's \`index.php\`.
+It will resolve the URL to the corresponding Public Directory's `index.php`.
 
-## \`core/Http/\`
+## `core/Http/`
 
 Request and Response Handling.
 
-## \`core/Support/\`
+## `core/Support/`
 
 Global Helper Functions and URL/Asset Utilities.
 
-## \`database/\`
+## `database/`
 
 Database Migrations and Seeders.
 
 Admin Installer Migrations may also be published here.
 
-## \`public/\`
+## `public/`
 
 The only Web-accessible Directory. The Web Server's Document Root must point to this Folder.
 
 It will contain Public Page Entry Points and Static Assets.
 
-## \`public/admin/\`
+## `public/admin/`
 
 The published Source Code of the Admin Panel. Admin Pages, Partials, Components, and Assets will be stored here.
 
-## \`public/admin/assets/\`
+## `public/admin/assets/`
 
 Static CSS, JavaScript, and Image Files for the Admin Panel. These files will be directly accessible from the Browser.
 
-## \`public/admin/partials/\`
+## `public/admin/partials/`
 
 Header, Footer, Sidebar, and other Reusable PHP Files. These files must not be directly accessible from the Browser; they will be used through PHP Include/Require.
 
-## \`public/admin/components/\`
+## `public/admin/components/`
 
 Reusable UI Components such as Alert, Pagination, and Modal. These must also not be directly accessible from the Browser.
 
-## \`public/admin/content/\`
+## `public/admin/content/`
 
 Reusable Page Content and UI Sections. These must not be accessible without Include/Require either.
 
-## \`storage/\`
+## `storage/`
 
 Cache, Log, Session, and Module Installation Information. This Folder will remain outside the Web Root.
 
-## \`vendor/\`
+## `vendor/`
 
 Composer's Installed Dependencies and Autoload Files.
 
-## \`artisan\`
+## `artisan`
 
 The CLI Entry Point.
 
@@ -567,31 +567,31 @@ Examples:
 
 | Browser URL | Internal PHP File | Result |
 |---|---|---|
-| \`/\` | \`public/index.php\` | Allowed |
-| \`/about\` | \`public/about/index.php\` | Allowed |
-| \`/admin\` | \`public/admin/index.php\` | Allowed |
-| \`/admin/login\` | \`public/admin/login/index.php\` | Allowed |
-| \`/index.php\` | \`public/index.php\` | Direct access forbidden |
-| \`/admin/index.php\` | \`public/admin/index.php\` | Direct access forbidden |
-| \`/admin/login/index.php\` | \`public/admin/login/index.php\` | Direct access forbidden |
+| `/` | `public/index.php` | Allowed |
+| `/about` | `public/about/index.php` | Allowed |
+| `/admin` | `public/admin/index.php` | Allowed |
+| `/admin/login` | `public/admin/login/index.php` | Allowed |
+| `/index.php` | `public/index.php` | Direct access forbidden |
+| `/admin/index.php` | `public/admin/index.php` | Direct access forbidden |
+| `/admin/login/index.php` | `public/admin/login/index.php` | Direct access forbidden |
 
-Entry Files will be executed through Internal Rewrites by the Web Server. If the Browser's Original Request contains a \`.php\` URL, it will be blocked.
+Entry Files will be executed through Internal Rewrites by the Web Server. If the Browser's Original Request contains a `.php` URL, it will be blocked.
 
 ## 6.1 Web Server Document Root
 
 The most important Security Rule:
 
-\`\`\`text
+```text
 Document Root = /path/to/my-project/public
-\`\`\`
+```
 
-\`core\`, \`app\`, \`config\`, \`database\`, \`storage\`, \`.env\`, and \`vendor\` must remain outside the Web Root.
+`core`, `app`, `config`, `database`, `storage`, `.env`, and `vendor` must remain outside the Web Root.
 
-## 6.2 Apache \`.htaccess\`
+## 6.2 Apache `.htaccess`
 
-A Basic Configuration for \`public/.htaccess\`:
+A Basic Configuration for `public/.htaccess`:
 
-\`\`\`apache
+```apache
 Options -Indexes
 DirectoryIndex index.php
 
@@ -618,25 +618,25 @@ RewriteRule ^$ index.php [L]
 
 # Clean URL -> matching directory's index.php
 RewriteRule ^(.+?)/?$ $1/index.php [L,QSA]
-\`\`\`
+```
 
 Main behavior of this Configuration:
 
-- \`/\` will internally execute \`index.php\`.
-- \`/admin\` will internally execute \`admin/index.php\`.
-- \`/about\` will internally execute \`about/index.php\`.
-- \`/admin/assets/css/admin.css\` will be served directly as a Static File.
-- A direct request to \`/admin/index.php\` will be blocked.
-- A direct request to \`/admin/partials/header.php\` will be blocked.
-- The \`partials\`, \`components\`, and \`content\` Directories will not be directly accessible.
+- `/` will internally execute `index.php`.
+- `/admin` will internally execute `admin/index.php`.
+- `/about` will internally execute `about/index.php`.
+- `/admin/assets/css/admin.css` will be served directly as a Static File.
+- A direct request to `/admin/index.php` will be blocked.
+- A direct request to `/admin/partials/header.php` will be blocked.
+- The `partials`, `components`, and `content` Directories will not be directly accessible.
 
-Depending on the Apache setup, \`mod_rewrite\` must be enabled and \`AllowOverride All\` must be configured.
+Depending on the Apache setup, `mod_rewrite` must be enabled and `AllowOverride All` must be configured.
 
 ## 6.3 Nginx Configuration
 
 The same behavior must be configured separately for Nginx.
 
-\`\`\`nginx
+```nginx
 server {
     listen 80;
     server_name example.com;
@@ -683,7 +683,7 @@ server {
         try_files $uri $uri/ $uri/index.php?$query_string;
     }
 }
-\`\`\`
+```
 
 The PHP-FPM Socket Path must be changed according to the developer's own Server.
 
@@ -695,13 +695,13 @@ The PHP-FPM Socket Path must be changed according to the developer's own Server.
 
 This is one of the most important Features of the Starter Kit.
 
-Each Public Directory will be able to use Reusable Files from its own \`partials\`, \`components\`, and \`content\` Folders.
+Each Public Directory will be able to use Reusable Files from its own `partials`, `components`, and `content` Folders.
 
 ## 7.1 Resolution Rules
 
 Consider the following structure:
 
-\`\`\`text
+```text
 public/
 ├── index.php
 ├── partials/
@@ -711,42 +711,42 @@ public/
     ├── index.php
     └── partials/
         └── sidebar.php
-\`\`\`
+```
 
-From \`public/admin/index.php\`:
+From `public/admin/index.php`:
 
-\`\`\`php
+```php
 <?php
 
 getHeader();
 getSidebar();
-\`\`\`
+```
 
-No Parameter is passed to \`getHeader()\`. Therefore, the Resolver will search in this order:
+No Parameter is passed to `getHeader()`. Therefore, the Resolver will search in this order:
 
-1. \`public/admin/partials/header.php\`
-2. \`public/partials/header.php\`
-3. Continue searching through parent directories under \`public/\` until the Public Root is reached.
+1. `public/admin/partials/header.php`
+2. `public/partials/header.php`
+3. Continue searching through parent directories under `public/` until the Public Root is reached.
 
-Here, \`public/\` is the highest allowed boundary. No file may be searched for outside it.
+Here, `public/` is the highest allowed boundary. No file may be searched for outside it.
 
-If \`header.php\` is not found anywhere, it will be created under the directory of the **Page from which the Function was called**, inside \`partials/header.php\`.
+If `header.php` is not found anywhere, it will be created under the directory of the **Page from which the Function was called**, inside `partials/header.php`.
 
 Examples:
 
-- If called from \`public/index.php\`, create \`public/partials/header.php\`.
-- If called from \`public/admin/index.php\`, create \`public/admin/partials/header.php\`.
-- If called from \`public/admin/users/index.php\`, create \`public/admin/users/partials/header.php\`.
+- If called from `public/index.php`, create `public/partials/header.php`.
+- If called from `public/admin/index.php`, create `public/admin/partials/header.php`.
+- If called from `public/admin/users/index.php`, create `public/admin/users/partials/header.php`.
 
 In other words, if the file is not found in a Parent Folder, no file will be created there. The new file will be created in the Calling Page's own Directory.
 
-The newly created \`header.php\` must contain a Default HTML/PHP Template and Direct Access Protection.
+The newly created `header.php` must contain a Default HTML/PHP Template and Direct Access Protection.
 
 ## 7.2 Load a Partial from a Specific Directory
 
 Developers may provide a specific Directory if they wish:
 
-\`\`\`php
+```php
 getHeader('admin/partials');
 
 getFooter('admin/partials');
@@ -758,7 +758,7 @@ getPartial('admin/partials', 'header');
 getComponent('admin/components', 'alert');
 
 getContent('admin/content', 'dashboard');
-\`\`\`
+```
 
 If an Explicit Directory is provided, the Resolver will search for the requested file only in that Directory. If it is not found, it must report an Error safely; it must not silently fall back to another Directory.
 
@@ -766,7 +766,7 @@ If an Explicit Directory is provided, the Resolver will search for the requested
 
 This is a conceptual Implementation. Path Validation and Error Handling must be made more complete in the Final Core.
 
-\`\`\`php
+```php
 function resolvePartial(
     string $type,
     string $filename,
@@ -909,13 +909,13 @@ PHP;
 
     return $newFile;
 }
-\`\`\`
+```
 
-In the example above, \`$type\` and \`$filename\` must also be validated against Allowlisted Values. Symlinks must not be allowed to escape \`public/\`. Failures from \`mkdir()\` and \`file_put_contents()\` must be handled.
+In the example above, `$type` and `$filename` must also be validated against Allowlisted Values. Symlinks must not be allowed to escape `public/`. Failures from `mkdir()` and `file_put_contents()` must be handled.
 
 ## 7.4 getHeader() Example
 
-\`\`\`php
+```php
 function getHeader(?string $directory = null): void
 {
     $file = resolvePartial(
@@ -926,15 +926,15 @@ function getHeader(?string $directory = null): void
 
     require $file;
 }
-\`\`\`
+```
 
-\`getFooter()\`, \`getSidebar()\`, \`getComponent()\`, and \`getContent()\` may use the same Resolver.
+`getFooter()`, `getSidebar()`, `getComponent()`, and `getContent()` may use the same Resolver.
 
 ## 7.5 Direct Access Protection for Auto-created Partials
 
 Bootstrap File:
 
-\`\`\`php
+```php
 <?php
 
 define('APP_BOOTSTRAPPED', true);
@@ -943,11 +943,11 @@ define('APP_BOOTSTRAPPED', true);
 // Load configuration
 // Load helpers
 // Initialize application
-\`\`\`
+```
 
-Auto-created \`header.php\`:
+Auto-created `header.php`:
 
-\`\`\`php
+```php
 <?php
 
 if (!defined('APP_BOOTSTRAPPED')) {
@@ -959,9 +959,9 @@ if (!defined('APP_BOOTSTRAPPED')) {
 <header>
     <!-- Header content -->
 </header>
-\`\`\`
+```
 
-Every PHP File inside \`footer.php\`, \`sidebar.php\`, \`components\`, and \`content\` must have the same type of Guard.
+Every PHP File inside `footer.php`, `sidebar.php`, `components`, and `content` must have the same type of Guard.
 
 When requested directly from the Browser, the new PHP Request will not have the Constant Defined, so access will be denied.
 
@@ -971,11 +971,11 @@ There will be two layers of Protection: Web Server-level Blocking and PHP-level 
 
 # 8. Static Asset Serving
 
-\`public/admin/assets/\` is a Public Static Directory.
+`public/admin/assets/` is a Public Static Directory.
 
 CSS, JavaScript, and Image Files stored here will be served directly from the Browser.
 
-\`\`\`text
+```text
 public/admin/assets/
 ├── css/
 │   └── admin.css
@@ -983,11 +983,11 @@ public/admin/assets/
 │   └── admin.js
 └── images/
     └── logo.png
-\`\`\`
+```
 
 Usage:
 
-\`\`\`php
+```php
 <link
     rel="stylesheet"
     href="<?= asset('admin/assets/css/admin.css') ?>"
@@ -999,7 +999,7 @@ Usage:
     src="<?= asset('admin/assets/images/logo.png') ?>"
     alt="Logo"
 >
-\`\`\`
+```
 
 PHP Include or Routing will not be required for Static Assets. The Web Server will serve the files directly.
 
@@ -1007,15 +1007,15 @@ PHP Include or Routing will not be required for Static Assets. The Web Server wi
 
 # 9. Freedom to Use Composer Autoloading or Manual Require
 
-Composer PSR-4 Autoloading will be used for Controller, Model, Service, and Helper Classes inside \`app/\`.
+Composer PSR-4 Autoloading will be used for Controller, Model, Service, and Helper Classes inside `app/`.
 
-However, developers may also load files manually using \`require\` or \`require_once\`. Both approaches must work side by side.
+However, developers may also load files manually using `require` or `require_once`. Both approaches must work side by side.
 
 ## 9.1 Composer Autoload Configuration
 
-\`composer.json\`:
+`composer.json`:
 
-\`\`\`json
+```json
 {
     "name": "tista-php/framework",
     "type": "project",
@@ -1031,27 +1031,27 @@ However, developers may also load files manually using \`require\` or \`require_
         ]
     }
 }
-\`\`\`
+```
 
 Then:
 
-\`\`\`bash
+```bash
 composer dump-autoload
-\`\`\`
+```
 
 ## 9.2 Using Autoload
 
 Consider the following structure:
 
-\`\`\`text
+```text
 app/
 └── Controllers/
     └── UserController.php
-\`\`\`
+```
 
-\`UserController.php\`:
+`UserController.php`:
 
-\`\`\`php
+```php
 <?php
 
 namespace App\\Controllers;
@@ -1063,11 +1063,11 @@ class UserController
         echo 'User Controller';
     }
 }
-\`\`\`
+```
 
-\`public/admin/dashboard.php\`:
+`public/admin/dashboard.php`:
 
-\`\`\`php
+```php
 <?php
 
 use App\\Controllers\\UserController;
@@ -1075,15 +1075,15 @@ use App\\Controllers\\UserController;
 $controller = new UserController();
 
 $controller->index();
-\`\`\`
+```
 
-The Developer will not need to Require \`UserController.php\` separately. Composer Autoloader will load the file when the Class is used.
+The Developer will not need to Require `UserController.php` separately. Composer Autoloader will load the file when the Class is used.
 
 ## 9.3 Using Manual Require
 
 Developers may also load files manually without using Composer Autoload:
 
-\`\`\`php
+```php
 <?php
 
 require_once BASEDIR . '/app/Controllers/UserController.php';
@@ -1091,7 +1091,7 @@ require_once BASEDIR . '/app/Controllers/UserController.php';
 $controller = new \\App\\Controllers\\UserController();
 
 $controller->index();
-\`\`\`
+```
 
 This must also work.
 
@@ -1104,7 +1104,7 @@ Some rules:
 1. Composer PSR-4 Mapping must be correct.
 2. Namespace and Class Names must follow PSR-4 Convention.
 3. Manual Require must use the correct File Path.
-4. \`require_once\` may be used to avoid the risk of loading the same file multiple times.
+4. `require_once` may be used to avoid the risk of loading the same file multiple times.
 5. Unnecessary Coupling must not be introduced between Framework Core Classes and Developer Classes.
 
 **Goal:** Composer Autoload will be the convenient Default, while developers will retain the freedom to use Manual Require.
@@ -1132,9 +1132,9 @@ The Core must follow these Security Principles:
 
 Authentication and Authorization are two different concepts.
 
-\`has_login()\` will only check Login Status. Role or Permission Checks must be performed separately for Admin Pages.
+`has_login()` will only check Login Status. Role or Permission Checks must be performed separately for Admin Pages.
 
-\`\`\`php
+```php
 if (!has_login()) {
     redirect('/admin/login');
     exit;
@@ -1144,7 +1144,7 @@ if (!has_role('admin')) {
     http_response_code(403);
     exit('Access denied.');
 }
-\`\`\`
+```
 
 ------------------------------------------------------------------------
 
