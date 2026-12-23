@@ -2664,6 +2664,16 @@ Implementation contract:
 ~~~php
 function e(mixed $value): string
 {
+    if (
+        $value !== null &&
+        !is_scalar($value) &&
+        !($value instanceof Stringable)
+    ) {
+        throw new InvalidArgumentException(
+            'HTML output escaping expects a scalar, Stringable, or null value.'
+        );
+    }
+
     return htmlspecialchars(
         (string) ($value ?? ''),
         ENT_QUOTES | ENT_SUBSTITUTE,
