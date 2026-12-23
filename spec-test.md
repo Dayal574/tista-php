@@ -1,3 +1,0 @@
-# Tista PHP
-
-Small body
