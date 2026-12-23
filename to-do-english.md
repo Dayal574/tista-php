@@ -1309,6 +1309,50 @@ The Core must follow these Security Principles:
 13. Disable Sensitive Error Output in Production.
 14. Authentication Checks on Protected Admin Panel Pages.
 
+
+### Output Escaping Helper (Core)
+
+The Core must provide a globally available HTML output escaping helper:
+
+~~~php
+e(mixed $value): string
+~~~
+
+Implementation contract:
+
+~~~php
+function e(mixed $value): string
+{
+    return htmlspecialchars(
+        (string) ($value ?? ''),
+        ENT_QUOTES | ENT_SUBSTITUTE,
+        'UTF-8'
+    );
+}
+~~~
+
+Requirements:
+
+- Load the helper through the canonical bootstrap. It must be available without imports in public page entry files, partials, Controllers, Services, and included procedural PHP files.
+- Developers must use e() when rendering database values, user input, API data, or any other untrusted value in HTML text nodes and quoted HTML attributes.
+- Use ENT_QUOTES | ENT_SUBSTITUTE and explicitly specify UTF-8.
+- Handle null consistently; the proposed contract converts it to an empty string.
+- Do not automatically escape all PHP output or change native echo / <?= ... ?> behavior. Escaping must remain explicit and predictable.
+- e() is for HTML text and quoted attributes. It is not a universal sanitizer for JavaScript, CSS, URLs, or arbitrary HTML.
+- For JavaScript data, use json_encode() with appropriate JSON_HEX_TAG, JSON_HEX_AMP, JSON_HEX_APOS, and JSON_HEX_QUOT flags, or an equivalent safe serializer.
+- URL components require URL encoding and appropriate scheme/host validation. CSS values require allowlist validation. If user-authored HTML is intentionally allowed, use a dedicated HTML sanitizer.
+- Keep SQL injection protection separate from HTML output escaping: PDO prepared statements protect database queries; e() protects HTML rendering.
+- Add automated tests for script tags, event-handler attributes, quotes, ampersands, invalid UTF-8, null, integers, and ordinary Unicode text.
+
+Example:
+
+~~~php
+$user = getRow('users', ['id' => 10]);
+?>
+<h1><?= e($user['name'] ?? '') ?></h1>
+<input value="<?= e($user['email'] ?? '') ?>">
+~~~
+
 Authentication and Authorization are two different concepts.
 
 `has_login()` will only check Login Status. Role or Permission Checks must be performed separately for Admin Pages.
