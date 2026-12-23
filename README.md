@@ -46,6 +46,7 @@ getHeader();
 Database values and other untrusted data should be escaped when rendered into HTML text or quoted attributes:
 
 ~~~php
+<?php
 $user = getRow('users', ['id' => 10]);
 ?>
 <h1><?= e($user['name'] ?? '') ?></h1>
