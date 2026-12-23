@@ -208,7 +208,72 @@ Requirements:
 - Handle connection errors without leaking credentials, SQL secrets, or stack traces to public responses.
 - Test MySQL/MariaDB behavior. SQLite may be used for isolated tests only if the implementation remains compatible with the target database engines.
 
-Do not invent a large ORM or query builder unless explicitly approved.
+### Optional Laravel-style Query Builder (Core feature)
+
+Tista PHP must include a capable, Laravel-inspired Query Builder in `core/Database/`. It is part of the Core distribution, but its use is entirely optional. This is a fluent SQL query builder, **not an ORM**: do not add model hydration, Active Record, relationships, or implicit schema behavior.
+
+The public entry point must be a globally accessible `DB` facade/class that is ready immediately after the canonical application bootstrap has loaded. The bootstrap must load/register this facade and its dependencies without opening a database connection eagerly. The connection should be resolved lazily on the first database operation.
+
+The following must work without additional imports, manual includes, or service-container setup in all of these locations:
+- `public/index.php` and any nested `public/**/index.php` page, after bootstrap.
+- Any Composer-autoloaded Controller.
+- Any Composer-autoloaded Service.
+- Procedural PHP files that are included after bootstrap.
+
+Required usage:
+
+```php
+// Bootstrap has already been loaded.
+
+$users = DB::table('users')
+    ->select('id', 'name')
+    ->where('active', 1)
+    ->get();
+
+$user = DB::table('users')
+    ->where('id', 10)
+    ->first();
+```
+
+Do not require developers to instantiate the builder manually. `DB::table()` must return a chainable query builder. The API should provide a coherent, documented initial feature set, including:
+
+- Selection: `select()`, `addSelect()`, `distinct()`, qualified columns and aliases.
+- Conditions: `where()` (two- and three-argument forms), `orWhere()`, nested condition groups, `whereIn()`, `whereNotIn()`, `whereNull()`, `whereNotNull()`, `whereBetween()`, `whereNotBetween()`, `whereDate()`, and supported comparison operators.
+- Joins: `join()`, `leftJoin()`, `rightJoin()`, and `crossJoin()`; validate identifiers and bind values.
+- Sorting/grouping: `orderBy()`, `latest()`, `oldest()`, `groupBy()`, and `having()`.
+- Result constraints: `limit()`, `offset()`, `take()`, and `skip()`.
+- Retrieval: `get()`, `first()`, `find()`, `value()`, `pluck()`, `count()`, `min()`, `max()`, `sum()`, and `avg()`.
+- Existence and writes: `exists()`, `doesntExist()`, `insert()`, `insertGetId()` where supported, `update()`, `delete()`, `increment()`, and `decrement()`.
+- Advanced SQL: a clearly named raw-expression API with explicit bindings (for example, `DB::raw()`), and safe subquery support only where it can be implemented and tested consistently.
+- Connection and transactions: `DB::connection()` or an equivalent documented connection accessor, `DB::beginTransaction()`, `DB::commit()`, `DB::rollBack()`, and a callback-based `DB::transaction()`.
+
+The initial implementation must define exact method signatures, accepted argument types, return types, exception behavior, supported SQL dialect behavior, and chaining semantics. Do not advertise a method until it is implemented and tested. Pagination may be added only with a clearly specified result contract; do not silently issue an extra count query.
+
+Security and correctness are mandatory:
+- Use PDO prepared statements for every bound value, including values in nested conditions and joins.
+- PDO placeholders cannot bind identifiers. Validate and quote table names, column names, aliases, and sort directions using a strict identifier grammar/allowlist.
+- Never interpolate user-provided values into raw SQL. Raw expressions are an explicit trusted-code escape hatch and must accept bindings separately.
+- Reject unsupported operators, malformed conditions, empty/invalid identifiers, and unsafe raw fragments with clear exceptions.
+- Define deterministic behavior for empty `whereIn()` lists, null comparisons, duplicate selections, and repeated execution.
+- Clone or reset builder state predictably; one query must not leak conditions into another query.
+- Ensure writes cannot accidentally affect every row because a condition was omitted. Require an explicit, clearly named all-rows opt-in for unrestricted update/delete, if supported.
+- Respect configured PDO connection settings and transactions; do not create a separate hidden connection.
+- Test MySQL and MariaDB behavior, including binding order, joins, nested conditions, null handling, and write operations.
+- Query Builder use is optional. Existing function helpers (`insert()`, `getRow()`, `dbquery()`, etc.) must continue to work independently and must not require developers to use `DB::table()`.
+
+Suggested internal organization (adjust only with a documented reason):
+```text
+core/Database/
+├── Database.php
+├── DB.php
+├── QueryBuilder.php
+├── QueryExpression.php
+├── Schema.php
+└── helpers.php
+```
+
+The bootstrap must make the global `DB` facade available after it has initialized configuration and registered the database layer. Controllers and Services must not need to import a namespaced facade. If a namespaced internal implementation is preferred, expose a stable global facade without requiring user code to call `class_alias()`.
+
 
 ### Phase 6 — Authentication
 
@@ -256,7 +321,7 @@ The required initial commands are:
 
 - `php artisan`
 - `php artisan serve`
-- `php artisan create:page <path>`
+- `php artisan create:page <path> [--layout] [--static]`
 - `php artisan create:controller <name>`
 - `php artisan migrate`
 - `php artisan migrate:rollback`
@@ -290,41 +355,143 @@ Use sensible defaults of host `127.0.0.1` and port `8000`. If host/port options 
 
 This is a development server only. Print a clear warning that PHP's built-in server is not intended for production.
 
-#### 7.3 `php artisan create:page <path>` — generate a folder-based page
+#### 7.3 `php artisan create:page <path> [--layout] [--static]` — generate a folder-based page
 
-Purpose: create a new public page using Tista PHP's folder-based routing convention.
+Purpose: create a public page using Tista PHP's folder-based routing convention. Both flags are optional and may be combined.
 
-Examples and exact results:
+Examples:
 
-| Command | Required generated file |
+```bash
+php artisan create:page about
+php artisan create:page about --layout
+php artisan create:page about --static
+php artisan create:page about --layout --static
+php artisan create:page admin/users --layout --static
+```
+
+The page path is relative to `public/`. Examples:
+
+| Command | Required page entry |
 |---|---|
 | `php artisan create:page about` | `public/about/index.php` |
-| `php artisan create:page contact` | `public/contact/index.php` |
-| `php artisan create:page admin` | `public/admin/index.php` |
 | `php artisan create:page admin/users` | `public/admin/users/index.php` |
-| `php artisan create:page admin/users/create` | `public/admin/users/create/index.php` |
 
-Behavior:
+**Default generated page (without flags)**
 
-1. Require exactly one positional page path.
-2. Interpret the path as a path relative to `public/`, not as a filesystem path supplied by the user.
-3. Split nested paths into directory segments. Create the required directories recursively beneath `public/`.
-4. Create only the final page's `index.php`; do not create a PHP file named after the slug.
-5. The generated page must be a usable, minimal PHP page with the correct framework bootstrap include and a small editable HTML/PHP starter. Determine the canonical bootstrap include from the actual project implementation and use the same convention in every generated page. Do not guess a path or create a second bootstrap mechanism.
-6. The page must be reachable by its clean URL (for example, `/admin/users`) through the folder router and web-server rewrite convention. The browser URL must not contain `index.php`.
-7. The generated file must not bypass the framework bootstrap, request lifecycle, or `APP_BOOTSTRAPPED` initialization.
-8. Print the generated relative file path and corresponding clean URL after successful creation.
+The generator must create a complete, minimal, editable `index.php`, not an empty file or a placeholder comment. It must:
+- Declare strict types if consistent with the project code style.
+- Load the one canonical bootstrap file at `core/Bootstrap/bootstrap.php`.
+- Calculate the project root correctly for the page's nesting depth. For example, `public/about/index.php` and `public/admin/users/index.php` must both resolve the same project-root bootstrap without hardcoded fragile relative paths.
+- Use the bootstrap exactly once; do not create a second bootstrap mechanism.
+- Include a minimal semantic HTML document with a UTF-8 declaration, responsive viewport, page title, and editable body content.
+- Include a short comment showing that global helpers and `DB::table()` are available after bootstrap.
+- Not run a database query, create a database table, or require a database connection just by loading the page.
 
-Validation and safety:
+Illustrative default output (the generator must compute the correct root path for any nested page):
 
-- Accept only documented safe URL path segments (letters, digits, hyphens, and underscores are sufficient for the initial implementation).
-- Reject empty segments, absolute paths, `.`, `..`, backslashes, null bytes, encoded traversal, drive prefixes, and any path that resolves outside the canonical `public/` root.
-- Do not accept a user-supplied filename or extension as part of the page path. The output filename is always `index.php`.
-- If the target `index.php` already exists, fail without changing it. Never overwrite existing pages.
-- If some parent directories already exist, reuse them safely; do not treat an existing parent directory alone as an error.
-- Create directories/files safely and handle permission, race, and write failures with a clear error.
-- Do not create files outside `public/`, including when symlinks exist in the requested path.
-- A failed generation must not leave a misleading success message or a partially written PHP file.
+```php
+<?php
+
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/core/Bootstrap/bootstrap.php';
+
+?>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About</title>
+</head>
+<body>
+    <main>
+        <h1>About</h1>
+        <p>Welcome to the About page.</p>
+    </main>
+</body>
+</html>
+```
+
+The displayed `dirname(__DIR__)` example is for a one-segment page such as `about`; the generator must calculate the correct project-root expression for nested paths such as `admin/users`.
+
+**`--layout` flag**
+
+When supplied, create a reusable page layout scaffold inside the new page directory, in addition to `index.php`:
+
+```text
+public/about/
+├── index.php
+├── partials/
+│   ├── header.php
+│   └── footer.php
+├── components/
+│   ├── alert.php
+│   └── pagination.php
+└── content/
+    └── page.php
+```
+
+Each generated PHP partial/component/content file must:
+- Contain the `APP_BOOTSTRAPPED` direct-access guard.
+- Contain a small, valid, editable starter template with useful PHPDoc/comments where appropriate.
+- Avoid hardcoded application data, credentials, or fake business logic.
+- Be safely included through the documented partial/component/content helpers.
+- Not be directly accessible over HTTP; web-server rules must continue to deny direct access to these directories.
+
+The generated `index.php` must load bootstrap and then demonstrate the layout API, for example:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/core/Bootstrap/bootstrap.php';
+
+getHeader();
+getContent('content', 'page');
+getFooter();
+```
+
+The implementation must use the actual documented helper signatures. If the final helper API differs, update this example and the generated templates together; do not generate calls that do not exist.
+
+**`--static` flag**
+
+When supplied, create the following public asset structure inside the page directory:
+
+```text
+public/about/
+└── assets/
+    ├── css/
+    │   └── style.css
+    ├── js/
+    │   └── main.js
+    └── images/
+        (empty directory)
+```
+
+- `style.css` and `main.js` must be created as empty files (or with only a harmless starter comment).
+- The `images/` directory must be created and remain empty.
+- The generated page may include the stylesheet and script using the framework's asset helper, with correct URLs for nested pages.
+- Static assets must be directly served by the web server; do not route them through PHP.
+
+**Combining flags**
+
+`--layout` and `--static` are independent and composable. If both are supplied, create the union of both structures and generate an `index.php` that loads the layout and references the generated CSS/JS files. Do not duplicate directories or files.
+
+**General behavior and safety**
+
+1. Require exactly one positional page path; accept only the documented flags. Reject unknown or duplicate flags with a usage message.
+2. Interpret the path as a URL path relative to `public/`, never as an arbitrary filesystem path.
+3. Split nested paths into safe segments and create directories recursively beneath the canonical `public/` root.
+4. Create only the final page's `index.php`; never create a PHP file named after the slug.
+5. The page must be reachable by its clean URL through the folder router and web-server rewrite convention.
+6. Print every generated relative path and the corresponding clean URL after successful creation.
+7. Accept safe path segments (letters, digits, hyphens, underscores); reject empty segments, absolute paths, `.`, `..`, backslashes, null bytes, encoded traversal, drive prefixes, extensions, and paths escaping `public/`.
+8. If a target file already exists, fail without overwriting it. Reuse existing directories safely.
+9. Before writing, preflight all planned paths. If any target file conflicts, fail clearly rather than leaving a half-generated scaffold. Use safe/atomic writes and clean up newly created files/directories on a failed operation where practical.
+10. Enforce canonical path containment and protect against symlink escapes and race conditions.
+11. A failed generation must not print success or leave misleading partial output.
 
 #### 7.4 `php artisan create:controller <name>` — generate an application controller
 
