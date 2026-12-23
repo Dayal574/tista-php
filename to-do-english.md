@@ -1208,8 +1208,10 @@ if (!has_role('admin')) {
 
 - Artisan Entry Point.
 - Page Generator.
-- Controller Generator.
-- Migration Commands.
+- Optional Controller Generator (including resource action scaffolding).
+- Optional Model Generator.
+- Migration Generator, Runner, Status, and Batch Rollback Commands.
+- Seeder Generator and Seeder Runner.
 - Development Server.
 - Optimize Clear.
 
