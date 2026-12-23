@@ -180,7 +180,7 @@ PDO এবং Prepared Statement-এর ওপর ভিত্তি করে F
 ``` php
 insert('users', [
     'name' => 'Tista',
-    'username' => 'developer',
+    'username' => 'dayal',
     'password' => password_hash('secret', PASSWORD_DEFAULT),
 ]);
 
@@ -198,7 +198,7 @@ $users = getAll('users', ['status' => 1]);
 
 $total = countRows('users');
 
-$exists = exists('users', ['username' => 'developer']);
+$exists = exists('users', ['username' => 'dayal']);
 
 $result = dbquery(
     'SELECT * FROM users WHERE status = ?',
@@ -998,4 +998,313 @@ function getHeader(?string $directory = null): void
 ```
 
 `getFooter()`, `getSidebar()`, `getComponent()` এবং `getContent()` একই
-`getFooter()`, `getSidebar()`, `getComponent()` এবং `getContent()` একই
+Resolver ব্যবহার করতে পারবে।
+
+## ৭.৫ Auto-created Partial-এর Direct Access Protection
+
+Bootstrap File:
+
+``` php
+<?php
+
+define('APP_BOOTSTRAPPED', true);
+
+// Load Composer
+// Load configuration
+// Load helpers
+// Initialize application
+```
+
+Auto-created `header.php`:
+
+``` php
+<?php
+
+if (!defined('APP_BOOTSTRAPPED')) {
+    http_response_code(403);
+    exit('Direct access denied.');
+}
+?>
+
+<header>
+    <!-- Header content -->
+</header>
+```
+
+`footer.php`, `sidebar.php`, `components` এবং `content`-এর প্রতিটি PHP
+File-এ একই ধরনের Guard থাকবে।
+
+Browser থেকে সরাসরি Request করলে নতুন PHP Request-এ Constant Defined
+থাকবে না, তাই Access Denied হবে।
+
+Web Server-level Blocking এবং PHP-level Guard---দুই স্তরের Protection
+থাকবে।
+
+------------------------------------------------------------------------
+
+# ৮. Static Asset Serving
+
+`public/admin/assets/` একটি Public Static Directory।
+
+এখানে থাকা CSS, JavaScript এবং Image Browser থেকে সরাসরি Serve হবে।
+
+``` text
+public/admin/assets/
+├── css/
+│   └── admin.css
+├── js/
+│   └── admin.js
+└── images/
+    └── logo.png
+```
+
+ব্যবহার:
+
+``` php
+<link
+    rel="stylesheet"
+    href="<?= asset('admin/assets/css/admin.css') ?>"
+>
+
+<script src="<?= asset('admin/assets/js/admin.js') ?>"></script>
+
+<img
+    src="<?= asset('admin/assets/images/logo.png') ?>"
+    alt="Logo"
+>
+```
+
+Static Asset-এর জন্য PHP Include বা Routing দরকার হবে না। Web Server
+সরাসরি File Serve করবে।
+
+------------------------------------------------------------------------
+
+# ৯. Composer Autoloading এবং Manual Require---দুটির স্বাধীনতা
+
+`app/`-এর Controller, Model, Service এবং Helper Class-এর জন্য Composer
+PSR-4 Autoloading ব্যবহার করা হবে।
+
+তবে Developer চাইলে নিজের হাতে `require` বা `require_once` করেও File
+Load করতে পারবেন। দুই পদ্ধতি পাশাপাশি কাজ করতে হবে।
+
+## ৯.১ Composer Autoload Configuration
+
+`composer.json`:
+
+``` json
+{
+    "name": "tista-php/framework",
+    "type": "project",
+    "require": {
+        "php": "^8.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        },
+        "files": [
+            "app/Helpers/functions.php"
+        ]
+    }
+}
+```
+
+এরপর:
+
+``` bash
+composer dump-autoload
+```
+
+## ৯.২ Autoload ব্যবহার
+
+ধরা যাক:
+
+``` text
+app/
+└── Controllers/
+    └── UserController.php
+```
+
+`UserController.php`:
+
+``` php
+<?php
+
+namespace App\Controllers;
+
+class UserController
+{
+    public function index(): void
+    {
+        echo 'User Controller';
+    }
+}
+```
+
+`public/admin/dashboard.php`:
+
+``` php
+<?php
+
+use App\Controllers\UserController;
+
+$controller = new UserController();
+
+$controller->index();
+```
+
+এখানে Developer-কে `UserController.php` আলাদাভাবে Require করতে হবে না।
+Composer Autoloader Class ব্যবহার করার সময় File Load করবে।
+
+## ৯.৩ Manual Require ব্যবহার
+
+Developer চাইলে Composer Autoload ব্যবহার না করেও File নিজে Load করতে
+পারবেন:
+
+``` php
+<?php
+
+require_once BASEDIR . '/app/Controllers/UserController.php';
+
+$controller = new \App\Controllers\UserController();
+
+$controller->index();
+```
+
+এটিও কাজ করবে।
+
+## ৯.৪ Autoload এবং Manual Require-এর Compatibility
+
+এই দুই পদ্ধতি একসঙ্গে ব্যবহারযোগ্য হতে হবে।
+
+কিছু নিয়ম:
+
+1.  Composer PSR-4 Mapping সঠিক থাকতে হবে।
+2.  Namespace এবং Class Name PSR-4 Convention অনুযায়ী রাখতে হবে।
+3.  Manual Require-এ সঠিক File Path দিতে হবে।
+4.  একই File বারবার Load হওয়ার ঝুঁকি এড়াতে `require_once` ব্যবহার করা যাবে।
+5.  Framework-এর Core Class এবং Developer-এর Class-এর মধ্যে অপ্রয়োজনীয়
+    Coupling রাখা যাবে না।
+
+**লক্ষ্য:** Composer Autoload হবে সুবিধাজনক Default; Manual Require
+ব্যবহারের স্বাধীনতাও থাকবে।
+
+------------------------------------------------------------------------
+
+# ১০. Security এবং Development Rules
+
+Core-এ নিম্নলিখিত Security Principles অনুসরণ করতে হবে:
+
+1.  PDO Prepared Statements।
+2.  SQL Identifier Validation।
+3.  Password Hashing এবং Verification।
+4.  Login-এর পর Session ID Regeneration।
+5.  Secure Session Cookie।
+6.  CSRF Protection।
+7.  Login Rate Limiting।
+8.  Server-side Role Authorization।
+9.  File Path Traversal Protection।
+10. Public Document Root Restriction।
+11. Internal PHP Files-এর Direct Access Protection।
+12. Error এবং Exception Handling।
+13. Production-এ Sensitive Error Output বন্ধ রাখা।
+14. Admin Panel-এর Protected Page-এ Authentication Check।
+
+Authentication এবং Authorization আলাদা বিষয়।
+
+`has_login()` শুধু Login Status যাচাই করবে। Admin Page-এর জন্য Role বা
+Permission Check আলাদাভাবে করতে হবে।
+
+``` php
+if (!has_login()) {
+    redirect('/admin/login');
+    exit;
+}
+
+if (!has_role('admin')) {
+    http_response_code(403);
+    exit('Access denied.');
+}
+```
+
+------------------------------------------------------------------------
+
+# ১১. Development Roadmap
+
+## Phase 1: Core Development
+
+-   Bootstrap।
+-   Configuration Loader।
+-   Folder Router।
+-   Database Connection।
+-   Database Helpers।
+-   URL এবং Asset Helpers।
+-   Partial Resolver।
+-   Request Helpers।
+
+## Phase 2: Composer এবং Developer Helpers
+
+-   Composer PSR-4 Autoloading।
+-   Manual Require Compatibility।
+-   Global Helper Loading।
+-   Application Base Path Constant।
+-   Error Handling।
+
+## Phase 3: Authentication
+
+-   Auth Engine।
+-   Default User Schema।
+-   Configurable Table Mapping।
+-   Login / Logout।
+-   Role Checking।
+-   Session Security।
+
+## Phase 4: CLI
+
+-   Artisan Entry Point।
+-   Page Generator।
+-   Controller Generator।
+-   Migration Commands।
+-   Development Server।
+-   Optimize Clear।
+
+## Phase 5: Admin Module
+
+-   Separate Composer Package।
+-   Admin Template।
+-   Login System।
+-   Dashboard।
+-   User Management।
+-   Installation Script।
+-   Database Migration।
+-   Temporary Package Cleanup।
+
+## Phase 6: Documentation এবং Release
+
+-   Installation Guide।
+-   Helper Function Documentation।
+-   Database Documentation।
+-   Admin Installation Guide।
+-   Security Documentation।
+-   Example Projects।
+
+------------------------------------------------------------------------
+
+# ১২. চূড়ান্ত Project Philosophy
+
+Tista PHP কোনো Developer-কে নির্দিষ্ট Architecture অনুসরণ করতে বাধ্য
+করবে না।
+
+-   কেউ চাইলে শুধু PHP Function ব্যবহার করে কাজ করবেন।
+-   কেউ চাইলে Controller এবং Model তৈরি করবেন।
+-   কেউ চাইলে Admin Panel Install করবেন।
+-   কেউ চাইলে নিজের Admin Panel তৈরি করবেন।
+-   কেউ চাইলে Framework-এর Authentication ব্যবহার করবেন।
+-   কেউ চাইলে নিজের Authentication System লিখবেন।
+-   কেউ Composer Autoload ব্যবহার করবেন।
+-   কেউ প্রয়োজন অনুযায়ী Manual Require করবেন।
+
+Framework-এর দায়িত্ব হলো Repetitive Development Work কমানো এবং
+Developer-কে প্রয়োজনীয় Tools সরবরাহ করা।
+
+**Write PHP. Build Faster. Stay in Control.**
