@@ -285,6 +285,16 @@ The helper is the standard way to render untrusted values as HTML text or quoted
 ~~~php
 function e(mixed $value): string
 {
+    if (
+        $value !== null &&
+        !is_scalar($value) &&
+        !($value instanceof Stringable)
+    ) {
+        throw new InvalidArgumentException(
+            'HTML output escaping expects a scalar, Stringable, or null value.'
+        );
+    }
+
     return htmlspecialchars(
         (string) ($value ?? ''),
         ENT_QUOTES | ENT_SUBSTITUTE,
@@ -295,7 +305,7 @@ function e(mixed $value): string
 
 Requirements:
 - Use htmlspecialchars() with ENT_QUOTES | ENT_SUBSTITUTE and explicit UTF-8 encoding.
-- Define null handling consistently; the proposed contract converts null to an empty string.
+- Accept scalar values, Stringable objects, and null (converted to an empty string); reject arrays, resources, and non-Stringable objects with a clear InvalidArgumentException rather than triggering conversion warnings.
 - Use e($value) when rendering database values, user input, API data, or any other untrusted value in HTML text nodes and quoted attribute values.
 - Do not automatically escape all PHP output or change native echo / <?= ... ?> behavior. Escaping must remain explicit and predictable.
 - Document that HTML escaping is context-specific and is not a universal sanitizer.
