@@ -394,7 +394,7 @@ Illustrative default output (the generator must compute the correct root path fo
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/core/Bootstrap/bootstrap.php';
+require_once dirname(__DIR__, 2) . '/core/Bootstrap/bootstrap.php';
 
 ?>
 <!doctype html>
@@ -413,7 +413,7 @@ require_once dirname(__DIR__) . '/core/Bootstrap/bootstrap.php';
 </html>
 ```
 
-The displayed `dirname(__DIR__)` example is for a one-segment page such as `about`; the generator must calculate the correct project-root expression for nested paths such as `admin/users`.
+The example above is for a one-segment page such as `about`: `dirname(__DIR__, 2)` resolves the project root from `public/about/`. The generator must calculate the correct depth (`number of page path segments + 1`) for every nested page, such as `dirname(__DIR__, 3)` for `public/admin/users/`.
 
 **`--layout` flag**
 
@@ -446,7 +446,7 @@ The generated `index.php` must load bootstrap and then demonstrate the layout AP
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/core/Bootstrap/bootstrap.php';
+require_once dirname(__DIR__, 2) . '/core/Bootstrap/bootstrap.php';
 
 getHeader();
 getContent('content', 'page');
