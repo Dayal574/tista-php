@@ -447,6 +447,36 @@ php artisan create:page admin/users --layout --static
 
 Nested page হলে generator নিজে সঠিক relative bootstrap path হিসাব করবে। যেমন `public/about/index.php` ও `public/admin/users/index.php` উভয়ই project root-এর একই bootstrap load করবে।
 
+
+
+উদাহরণস্বরূপ, এক-সেগমেন্ট `about` page-এর generated `public/about/index.php` এমন হবে:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require_once dirname(__DIR__, 2) . '/core/Bootstrap/bootstrap.php';
+
+?>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About</title>
+</head>
+<body>
+    <main>
+        <h1>About</h1>
+        <p>Welcome to the About page.</p>
+    </main>
+</body>
+</html>
+```
+
+এখানে `dirname(__DIR__, 2)` এক-সেগমেন্ট page থেকে project root-এ পৌঁছায়। Nested path হলে generator page path segment অনুযায়ী depth হিসাব করবে: `public/admin/users/index.php`-এর জন্য `dirname(__DIR__, 3)`। Bootstrap path hardcode করে ভুল করা যাবে না।
+
 **`--layout` flag**
 
 এই flag দিলে page directory-তে নিচের folder ও starter PHP files তৈরি হবে:
