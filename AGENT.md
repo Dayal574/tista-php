@@ -275,6 +275,44 @@ core/Database/
 The bootstrap must make the global `DB` facade available after it has initialized configuration and registered the database layer. Controllers and Services must not need to import a namespaced facade. If a namespaced internal implementation is preferred, expose a stable global facade without requiring user code to call `class_alias()`.
 
 
+
+### Core Output Escaping and Context-Safe Rendering
+
+Implement a globally available e(mixed $value): string helper as part of the Core helper API. It must be loaded by the canonical bootstrap and usable from public page entry files, partials, Controllers, Services, and included procedural PHP files without imports.
+
+The helper is the standard way to render untrusted values as HTML text or quoted HTML attribute values:
+
+~~~php
+function e(mixed $value): string
+{
+    return htmlspecialchars(
+        (string) ($value ?? ''),
+        ENT_QUOTES | ENT_SUBSTITUTE,
+        'UTF-8'
+    );
+}
+~~~
+
+Requirements:
+- Use htmlspecialchars() with ENT_QUOTES | ENT_SUBSTITUTE and explicit UTF-8 encoding.
+- Define null handling consistently; the proposed contract converts null to an empty string.
+- Use e($value) when rendering database values, user input, API data, or any other untrusted value in HTML text nodes and quoted attribute values.
+- Do not automatically escape all PHP output or change native echo / <?= ... ?> behavior. Escaping must remain explicit and predictable.
+- Document that HTML escaping is context-specific and is not a universal sanitizer.
+- For JavaScript data, use json_encode() with appropriate JSON_HEX flags (or an equivalent safe serializer); do not use e() as a substitute for JavaScript-context encoding.
+- For URL components, use URL encoding and validate allowed schemes/hosts as appropriate. For CSS contexts, validate against an allowlist. If intentionally allowing user-authored HTML, use a dedicated HTML sanitizer; do not pass it through e() if markup is meant to remain active.
+- Keep output escaping separate from SQL injection protection. PDO prepared statements protect database queries; e() protects HTML rendering.
+- Add tests for script tags, event-handler attributes, quotes, ampersands, invalid UTF-8, null, integers, and ordinary Unicode text.
+- Include examples showing database values safely rendered in HTML text and quoted attributes.
+
+Example:
+~~~php
+$user = getRow('users', ['id' => 10]);
+?>
+<h1><?= e($user['name'] ?? '') ?></h1>
+<input value="<?= e($user['email'] ?? '') ?>">
+~~~
+
 ### Phase 6 — Authentication
 
 Implement the intended public API:
