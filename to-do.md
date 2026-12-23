@@ -370,6 +370,9 @@ php artisan serve
 
 php artisan create:page about
 php artisan create:page admin/users
+php artisan create:page about --layout
+php artisan create:page about --static
+php artisan create:page about --layout --static
 
 php artisan create:controller UserController
 php artisan create:controller UserController --resource
@@ -441,6 +444,9 @@ my-project/
 │   │
 │   ├── Database/
 │   │   ├── Database.php
+│   │   ├── DB.php
+│   │   ├── QueryBuilder.php
+│   │   ├── QueryExpression.php
 │   │   ├── Query.php
 │   │   └── Schema.php
 │   │
@@ -1406,6 +1412,7 @@ The Core will contain only the essential systems:
 - Folder-based Routing.
 - Database Connection.
 - Database Helper Functions.
+- Optional Laravel-style Query Builder with global DB facade.
 - Authentication API.
 - Request Helpers.
 - URL and Asset Helpers.
@@ -1549,6 +1556,43 @@ Security and Behavior:
 - Transaction Support.
 - SQL Injection Prevention.
 - Return Types and Error Behavior must be defined in the documentation.
+
+
+
+### Optional Laravel-style Query Builder
+
+Core-এর ভিতরে Laravel-এর মতো Fluent Query Builder থাকবে। এটি Framework-এর অংশ হলেও ব্যবহার করা বাধ্যতামূলক নয়। এটি ORM নয়; Model, Active Record বা automatic relationship system বাধ্যতামূলক করবে না।
+
+Bootstrap load হওয়ার পর কোনো import, manual include বা object instantiate ছাড়াই নিচের API ব্যবহার করা যাবে:
+
+```php
+$users = DB::table('users')
+    ->select('id', 'name')
+    ->where('active', 1)
+    ->get();
+```
+
+একই Global `DB` facade নিচের সব জায়গায় কাজ করবে:
+- `public/index.php` এবং nested public page, bootstrap load হওয়ার পরে।
+- Composer-autoloaded Controller।
+- Composer-autoloaded Service।
+- Bootstrap-এর পরে include করা procedural PHP file।
+
+Query Builder-এর Connection lazy হবে: শুধু bootstrap load করার কারণে database connection open হবে না; প্রথম query execute হওয়ার সময় configured PDO connection resolve হবে।
+
+প্রাথমিক API-তে Select, AddSelect, Distinct, Where, OrWhere, nested Where groups, WhereIn/NotIn, WhereNull/NotNull, WhereBetween, Date conditions, Join/LeftJoin/RightJoin/CrossJoin, OrderBy, Latest/Oldest, GroupBy, Having, Limit/Offset, Get/First/Find/Value/Pluck, Count/Min/Max/Sum/Avg, Exists/DoesntExist, Insert/InsertGetId, Update/Delete, Increment/Decrement এবং explicit bindings-সহ Raw Expression থাকবে। Transaction API-ও থাকতে হবে।
+
+Security:
+- সব value PDO Prepared Statement দিয়ে bind করতে হবে।
+- Table/Column/Alias/Sort direction identifier; এগুলো placeholder দিয়ে bind করা যায় না। Strict validation ও safe quoting বাধ্যতামূলক।
+- Raw SQL শুধুমাত্র explicit trusted-code API হবে; values আলাদা bindings দিয়ে পাঠাতে হবে।
+- Unsafe operator, identifier, raw fragment এবং path reject করতে হবে।
+- Condition ছাড়া Update/Delete দিয়ে সব row পরিবর্তন করা যাবে না; all-row operation থাকলে explicit opt-in লাগবে।
+- Existing function-based Database Helpers স্বাধীনভাবে কাজ করবে; Query Builder ব্যবহার করতে বাধ্য করবে না।
+- MySQL/MariaDB-তে query behavior, binding order, joins, nested conditions, null handling এবং writes test করতে হবে।
+- প্রতিটি method-এর signature, parameter, return type, exceptions এবং supported database behavior documentation-এ নির্দিষ্ট করতে হবে। Implement ও test না করা method API হিসেবে advertise করা যাবে না।
+
+প্রস্তাবিত internal files: `core/Database/DB.php`, `QueryBuilder.php`, `QueryExpression.php`। Global `DB` facade bootstrap থেকে register/load হবে। Query Builder optional usage; developer চাইলে শুধু existing helper functions ব্যবহার করতে পারবেন।
 
 ## 3.6 Authentication API
 
@@ -1708,6 +1752,8 @@ php artisan optimize:clear
 **Command responsibilities:**
 
 - `create:page <path>`: creates `public/<path>/index.php`; `admin/users` creates `public/admin/users/index.php`.
+- `create:page <path> --layout`: also creates `partials/header.php`, `partials/footer.php`, `components/alert.php`, `components/pagination.php`, and `content/page.php` with guarded starter templates.
+- `create:page <path> --static`: also creates `assets/css/style.css`, `assets/js/main.js`, and an empty `assets/images/` directory. Both flags may be combined.
 - `create:controller <name>`: creates a Controller under `app/Controllers/`; `--resource` adds empty `index/create/store/show/edit/update/destroy` action stubs without registering routes.
 - `create:model <name>`: creates a plain PHP class under `app/Models/`; no ORM or Active Record is required.
 - `create:migration <name>`: creates a timestamped migration under `database/migrations/`; it does not execute it.
@@ -1718,6 +1764,83 @@ php artisan optimize:clear
 - `db:seed`: runs `DatabaseSeeder` if present; `db:seed UserSeeder` runs only that seeder.
 - `install:admin`: installs the optional Admin Panel.
 - `optimize:clear`: clears framework-generated cache.
+
+
+
+### Advanced `create:page` options
+
+`create:page` command-এর optional flags:
+
+```bash
+php artisan create:page about
+php artisan create:page about --layout
+php artisan create:page about --static
+php artisan create:page about --layout --static
+php artisan create:page admin/users --layout --static
+```
+
+**Default page file**
+
+`php artisan create:page about` চালালে `public/about/index.php` তৈরি হবে। এটি খালি ফাইল হবে না। এতে থাকবে:
+- `declare(strict_types=1);`
+- Project root থেকে canonical `core/Bootstrap/bootstrap.php` load।
+- UTF-8, viewport, title সহ basic HTML5 structure।
+- Editable heading এবং starter content।
+- Bootstrap load হওয়ার পরে global helpers ও `DB::table()` ব্যবহার করা যাবে—এমন comment।
+- Page load হলেই database query বা connection execute করা যাবে না।
+
+Nested page হলে generator নিজে সঠিক relative bootstrap path হিসাব করবে। যেমন `public/about/index.php` ও `public/admin/users/index.php` উভয়ই project root-এর একই bootstrap load করবে।
+
+**`--layout` flag**
+
+এই flag দিলে page directory-তে নিচের folder ও starter PHP files তৈরি হবে:
+
+```text
+public/about/
+├── index.php
+├── partials/
+│   ├── header.php
+│   └── footer.php
+├── components/
+│   ├── alert.php
+│   └── pagination.php
+└── content/
+    └── page.php
+```
+
+সব generated PHP partial/component/content file-এ `APP_BOOTSTRAPPED` guard, ছোট editable template এবং প্রয়োজনীয় comment থাকবে। `index.php` bootstrap load করে documented helper API দিয়ে header, page content ও footer include করবে। Direct HTTP access web-server rule দিয়ে blocked থাকবে।
+
+**`--static` flag**
+
+এই flag দিলে একই page directory-তে নিচের structure তৈরি হবে:
+
+```text
+public/about/
+└── assets/
+    ├── css/
+    │   └── style.css
+    ├── js/
+    │   └── main.js
+    └── images/
+```
+
+- `style.css` এবং `main.js` খালি file হবে অথবা শুধু harmless starter comment থাকবে।
+- `images/` folder খালি থাকবে।
+- Static files web server সরাসরি serve করবে; PHP routing-এর মধ্য দিয়ে যাবে না।
+- Asset URL nested page-এর জন্যও সঠিকভাবে generate হতে হবে।
+
+**Flags একসাথে ব্যবহার**
+
+`--layout` এবং `--static` independent; একসাথে দিলে দুই structure-এর union তৈরি হবে। Duplicate folder/file তৈরি হবে না। Combined mode-এ generated `index.php` layout load করবে এবং CSS/JS asset reference যুক্ত করবে।
+
+Generator নিরাপত্তা:
+- Exactly one page path; শুধু documented flags accept করবে।
+- Unknown/duplicate flags reject করবে।
+- Path traversal, absolute path, backslash, null byte, encoded traversal, extension, symlink escape reject করবে।
+- Existing file overwrite করবে না।
+- File conflict থাকলে preflight করে generation শুরু হওয়ার আগেই error দেবে; partial scaffold রেখে যাবে না।
+- সব generated file-এর relative path এবং clean URL দেখাবে।
+- Write failure হলে success message দেখাবে না।
 
 **Important — these are optional tools:** developers may use Controllers, Models, Migrations, and Seeders, or use none of them. An application can be built entirely with PHP functions and folder-based page entry points. Tista PHP must not force MVC, an ORM, Controllers, or Models.
 
