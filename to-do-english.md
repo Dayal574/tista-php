@@ -341,21 +341,47 @@ Initial Commands:
 php artisan serve
 
 php artisan create:page about
-
 php artisan create:page admin/users
 
 php artisan create:controller UserController
+php artisan create:controller UserController --resource
+
+php artisan create:model User
+
+php artisan create:migration create_users_table
+
+php artisan create:seeder UserSeeder
 
 php artisan migrate
-
+php artisan migrate:status
 php artisan migrate:rollback
+
+php artisan db:seed
+php artisan db:seed UserSeeder
 
 php artisan install:admin
 
 php artisan optimize:clear
 ```
 
-The Page Generator will create a new Directory and its `index.php`. It must include Directory Traversal Protection and Existing File Overwrite Protection.
+**Command responsibilities:**
+
+- `create:page <path>`: creates `public/<path>/index.php`; `admin/users` creates `public/admin/users/index.php`.
+- `create:controller <name>`: creates a Controller under `app/Controllers/`; `--resource` adds empty `index/create/store/show/edit/update/destroy` action stubs without registering routes.
+- `create:model <name>`: creates a plain PHP class under `app/Models/`; no ORM or Active Record is required.
+- `create:migration <name>`: creates a timestamped migration under `database/migrations/`; it does not execute it.
+- `create:seeder <name>`: creates a seeder under `database/seeders/`; it does not run automatically.
+- `migrate`: runs only pending migrations and records batches.
+- `migrate:status`: shows Pending/Applied state without schema changes.
+- `migrate:rollback`: rolls back only the latest applied migration batch.
+- `db:seed`: runs `DatabaseSeeder` if present; `db:seed UserSeeder` runs only that seeder.
+- `install:admin`: installs the optional Admin Panel.
+- `optimize:clear`: clears framework-generated cache.
+
+**Important — these are optional tools:** developers may use Controllers, Models, Migrations, and Seeders, or use none of them. An application can be built entirely with PHP functions and folder-based page entry points. Tista PHP must not force MVC, an ORM, Controllers, or Models.
+
+Generating a migration must not execute it; generating a seeder must not run it. Generators must prevent directory traversal and never overwrite existing files.
+
 
 ------------------------------------------------------------------------
 
@@ -1214,7 +1240,7 @@ if (!has_role('admin')) {
 Tista PHP will not force any Developer to follow a specific Architecture.
 
 - Developers may use only PHP Functions if they wish.
-- Developers may create Controllers and Models if they wish.
+- Developers may optionally create and use Controllers, Models, Migrations, and Seeders.
 - Developers may install the Admin Panel if they wish.
 - Developers may build their own Admin Panel if they wish.
 - Developers may use the Framework's Authentication if they wish.
