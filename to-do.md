@@ -2650,6 +2650,50 @@ The Core must follow these Security Principles:
 13. Disable Sensitive Error Output in Production.
 14. Authentication Checks on Protected Admin Panel Pages.
 
+
+### Output Escaping Helper (Core)
+
+HTML output-এর জন্য Core-এ একটি Global Helper দিতে হবে:
+
+~~~php
+e(mixed $value): string
+~~~
+
+Implementation contract:
+
+~~~php
+function e(mixed $value): string
+{
+    return htmlspecialchars(
+        (string) ($value ?? ''),
+        ENT_QUOTES | ENT_SUBSTITUTE,
+        'UTF-8'
+    );
+}
+~~~
+
+Requirements:
+
+- Canonical bootstrap থেকে helper-টি load হবে এবং public page, partial, Controller, Service ও included procedural PHP file থেকে import ছাড়াই ব্যবহার করা যাবে।
+- Database value, user input, API response বা অন্য যেকোনো untrusted value HTML text node অথবা quoted HTML attribute-এ output করার সময় e() ব্যবহার করতে হবে।
+- ENT_QUOTES | ENT_SUBSTITUTE এবং explicit UTF-8 encoding ব্যবহার করতে হবে।
+- null-কে empty string হিসেবে handle করতে হবে।
+- PHP-এর native echo বা <?= ... ?> behavior স্বয়ংক্রিয়ভাবে পরিবর্তন করা যাবে না; escaping explicit থাকবে।
+- e() HTML text এবং quoted attribute-এর জন্য। এটি JavaScript, CSS, URL বা arbitrary HTML-এর universal sanitizer নয়।
+- JavaScript context-এ data পাঠাতে json_encode() এবং appropriate JSON_HEX_TAG, JSON_HEX_AMP, JSON_HEX_APOS, JSON_HEX_QUOT flags বা equivalent safe serializer ব্যবহার করতে হবে।
+- URL component-এর জন্য URL encoding এবং scheme/host validation, CSS-এর জন্য allowlist validation এবং user-authored HTML allow করার ক্ষেত্রে dedicated HTML sanitizer ব্যবহার করতে হবে।
+- SQL injection protection এবং HTML output escaping আলাদা বিষয়: PDO prepared statements database query সুরক্ষিত করবে, e() HTML rendering সুরক্ষিত করবে।
+- Script tag, event-handler attribute, quotes, ampersand, invalid UTF-8, null, integer এবং Unicode text-এর জন্য automated tests থাকতে হবে।
+
+Example:
+
+~~~php
+$user = getRow('users', ['id' => 10]);
+?>
+<h1><?= e($user['name'] ?? '') ?></h1>
+<input value="<?= e($user['email'] ?? '') ?>">
+~~~
+
 Authentication and Authorization are two different concepts.
 
 \`has_login()\` will only check Login Status. Role or Permission Checks must be performed separately for Admin Pages.
