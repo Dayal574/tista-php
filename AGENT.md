@@ -56,14 +56,14 @@ Work incrementally. Do not attempt a huge, unreviewable one-shot implementation.
 Implement the minimal runnable project skeleton:
 
 - Root `composer.json` with PHP `^8.4`, application PSR-4 mapping, and a local path dependency on `tista-php/framework-core`.
-- Framework core package source under `core/`, installed by Composer at `vendor/tista-php/framework-core`.
+- Framework core package `tista-php/framework-core` is published on Packagist and installed by Composer at `vendor/tista-php/framework-core`; its source is maintained in the separate `Dayal574/framework-core` repository.
 - `Bootstrap/bootstrap.php` at the application root, plus `app/`, `config/`, `database/`, `public/`, and `storage/`.
 - A bootstrap process that loads Composer autoloading, configuration, and global helper functions.
 - A root `artisan` CLI entry point.
 - A safe example configuration and `.env.example`.
 - A `.gitignore` that excludes secrets, runtime logs, sessions, cache, and installed dependencies where appropriate.
 
-The actual web document root must be `public/`. Never expose `app/`, `Bootstrap/`, `config/`, `core/`, `database/`, `storage/`, `.env`, or `vendor/` through the web server.
+The actual web document root must be `public/`. Never expose `app/`, `Bootstrap/`, `config/`, `database/`, `storage/`, `.env`, or `vendor/` through the web server.
 
 ### Phase 2 — Bootstrap, configuration, and HTTP foundation
 
@@ -211,7 +211,7 @@ Requirements:
 
 ### Optional Laravel-style Query Builder (Core feature)
 
-Tista PHP must include a capable, Laravel-inspired Query Builder in `core/Database/`. It is part of the Core distribution, but its use is entirely optional. This is a fluent SQL query builder, **not an ORM**: do not add model hydration, Active Record, relationships, or implicit schema behavior.
+Tista PHP must include a capable, Laravel-inspired Query Builder in the `Database/` directory of the separate framework-core package. It is part of the Core distribution, but its use is entirely optional. This is a fluent SQL query builder, **not an ORM**: do not add model hydration, Active Record, relationships, or implicit schema behavior.
 
 The public entry point must be a globally accessible `DB` facade/class that is ready immediately after the canonical application bootstrap has loaded. The bootstrap must load/register this facade and its dependencies without opening a database connection eagerly. The connection should be resolved lazily on the first database operation.
 
@@ -264,7 +264,7 @@ Security and correctness are mandatory:
 
 Suggested internal organization (adjust only with a documented reason):
 ```text
-core/Database/
+framework-core/Database/
 ├── Database.php
 ├── DB.php
 ├── QueryBuilder.php
@@ -916,13 +916,13 @@ Work incrementally. Do not attempt a huge, unreviewable one-shot implementation.
 Implement the minimal runnable project skeleton:
 
 - `composer.json` with PHP `^8.4` and PSR-4 mapping for application code.
-- `app/`, `config/`, `core/`, `database/`, `public/`, and `storage/` directories according to the specification.
+- `app/`, `config/`, `database/`, `public/`, and `storage/` directories according to the specification.
 - A bootstrap process that loads Composer autoloading, configuration, and global helper functions.
 - A root `artisan` CLI entry point.
 - A safe example configuration and `.env.example`.
 - A `.gitignore` that excludes secrets, runtime logs, sessions, cache, and installed dependencies where appropriate.
 
-The actual web document root must be `public/`. Never expose `app/`, `config/`, `core/`, `database/`, `storage/`, `.env`, or `vendor/` through the web server.
+The actual web document root must be `public/`. Never expose `app/`, `config/`, `database/`, `storage/`, `.env`, or `vendor/` through the web server.
 
 ### Phase 2 — Bootstrap, configuration, and HTTP foundation
 
@@ -1601,14 +1601,6 @@ project/
 │   ├── database.php
 │   ├── auth.php
 │   └── modules.php
-├── core/
-│   ├── composer.json
-│   ├── Application.php
-│   ├── Auth/
-│   ├── Database/
-│   ├── Routing/
-│   ├── Http/
-│   ├── Support/
 ├── database/
 │   ├── migrations/
 │   └── seeders/

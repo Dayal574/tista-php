@@ -1,6 +1,6 @@
 # Tista PHP
 
-A lightweight, function-first PHP starter kit with folder-based routing. The framework core is a Composer path package copied into `vendor/tista-php/framework-core`; it is not yet published on Packagist. The application bootstrap lives at `Bootstrap/bootstrap.php`. The root `artisan` launcher, CLI implementation, and development router are application-owned files in `app/Console`, so help and scaffold commands are available before Composer installs the framework core; database commands require the framework dependencies.
+A lightweight, function-first PHP starter kit with folder-based routing. Its framework core, `tista-php/framework-core` v0.1.0, is available on Packagist and installed into `vendor/`. The application bootstrap lives at `Bootstrap/bootstrap.php`; the application repository does not need a `core/` source folder. The root `artisan` launcher, CLI implementation, and development router are application-owned files in `app/Console`.
 
 ## Installation
 
@@ -17,7 +17,7 @@ php artisan migrate
 php artisan serve
 ```
 
-The repository includes a local path repository for `tista-php/framework-core`, so Composer installs the core into `vendor/` without requiring a Packagist release. This requires the repository to be publicly accessible and the `main` branch to be available. If Composer cannot resolve the project, clone the repository instead:
+The application requires `tista-php/framework-core` from Packagist. `composer install` downloads the package into `vendor/`; no local path repository or `core/` directory is needed. If Composer cannot resolve the starter project from GitHub, clone the repository instead:
 
 ```bash
 git clone https://github.com/Dayal574/tista-php.git my-project
@@ -35,15 +35,17 @@ php artisan serve
 
 Open `http://127.0.0.1:8000`. The built-in server is for local development only. For production, configure Apache or Nginx with `public/` as the document root; examples are in [`deploy/`](deploy/).
 
-### Packagist installation (after publication)
+### Install the core in another Composer project
 
-After the package is published and versioned, the intended command is:
+To use the framework core in an existing PHP project, run:
 
 ```bash
-composer create-project tista-php/framework my-project
+composer require tista-php/framework-core
 ```
 
-This command is not expected to work through Packagist until publication.
+Packagist currently serves stable version `v0.1.0`. This starter application already declares the dependency, so its clone/install flow uses `composer install`.
+
+The full starter project package `tista-php/framework` is not yet published on Packagist. Use the GitHub repository installation instructions above to get the complete application.
 
 ## Requirements and configuration
 

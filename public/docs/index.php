@@ -62,20 +62,20 @@ require_once dirname(__DIR__, 2) . '/Bootstrap/bootstrap.php';
                     <span>01</span>
                     <h2>Installation</h2>
                 </div>
-                <p class="lead">Tista PHP lightweight PHP project starter-kit। Package এখনও Packagist বা Composer registry-তে publish না হলেও, official package flow এবং বর্তমান repository থেকে local setup নিচে দেওয়া হলো।</p>
+                <p class="lead">Tista PHP lightweight PHP project starter-kit। Framework core package <code>tista-php/framework-core</code> v0.1.0 Packagist-এ পাওয়া যায়; complete starter project এখনো GitHub repository থেকে install করুন।</p>
 
                 <h3>Public Composer installation</h3>
-                <p>Package release করার পর নিচের command দিয়ে নতুন project তৈরি হবে:</p>
+                <p>Complete starter project package publish হলে নিচের command দিয়ে নতুন project তৈরি হবে:</p>
                 <div class="code-block">
                     <div class="code-block-bar"><span>Terminal</span><button type="button" data-copy>Copy</button></div>
 <pre><code>composer create-project tista-php/framework my-project
 cd my-project
 php artisan serve</code></pre>
                 </div>
-                <p class="doc-note"><strong>বর্তমান অবস্থা:</strong> Package এখনও public registry-তে publish হয়নি। তাই উপরের command এখনও publish হওয়ার আগে সাধারণত `Could not find package` দেখাবে।</p>
+                <p class="doc-note"><strong>বর্তমান অবস্থা:</strong> Framework core package Packagist-এ প্রকাশিত; তবে complete starter project package <code>tista-php/framework</code> এখনো প্রকাশিত হয়নি। তাই উপরের <code>composer create-project</code> command এখনো কাজ করবে না।</p>
 
-                <h3>Packagist প্রকাশের আগে Composer দিয়ে install</h3>
-                <p>Packagist ছাড়া GitHub VCS repository থেকেও Composer project তৈরি করতে পারেন:</p>
+                <h3>GitHub repository থেকে Composer দিয়ে install</h3>
+                <p>Complete starter project-টি GitHub VCS repository থেকে তৈরি করুন:</p>
                 <div class="code-block">
                     <div class="code-block-bar"><span>Terminal</span><button type="button" data-copy>Copy</button></div>
 <pre><code>composer create-project --repository='{"type":"vcs","url":"https://github.com/Dayal574/tista-php"}' --stability=dev tista-php/framework my-project dev-main
@@ -86,7 +86,7 @@ php artisan migrate
 php artisan serve</code></pre>
                 </div>
                 <p class="doc-note">এটি public GitHub repository ও <code>main</code> branch-এর জন্য। Composer package resolution ব্যর্থ হলে নিচের Git clone পদ্ধতি ব্যবহার করুন।</p>
-                <p>Project-এর <code>composer.json</code> local path package <code>tista-php/framework-core</code> require করে; <code>composer install</code> এটি <code>vendor/tista-php/framework-core</code>-এ install করে। Application bootstrap থাকে project root-এর <code>Bootstrap/bootstrap.php</code>-এ। Core package এখনো Packagist-এ publish হয়নি। Root <code>artisan</code> launcher, CLI implementation, এবং development router থাকে application-এর <code>app/Console</code>-এ; framework install-এর আগেও help ও scaffold commands চালানো যায়। Database commands-এর জন্য <code>composer install</code> প্রয়োজন।</p>
+                <p>Project-এর <code>composer.json</code> Packagist package <code>tista-php/framework-core</code> require করে; <code>composer install</code> এটি <code>vendor/tista-php/framework-core</code>-এ install করে। Application bootstrap থাকে project root-এর <code>Bootstrap/bootstrap.php</code>-এ। App repository-তে framework source-এর <code>core/</code> folder লাগে না। Root <code>artisan</code> launcher, CLI implementation, এবং development router থাকে application-এর <code>app/Console</code>-এ; help ও scaffold commands framework install-এর আগেও চলে।</p>
 
                 <h3>Repository থেকে local installation</h3>
                 <p>বর্তমান source থেকে ব্যবহার করতে repository clone করে dependencies install করুন:</p>
@@ -101,14 +101,10 @@ php artisan serve</code></pre>
                 </div>
                 <p>ব্রাউজারে খুলুন: <a href="http://127.0.0.1:8000" target="_blank" rel="noreferrer">http://127.0.0.1:8000</a></p>
 
-                <h3>Packagist package publish করার প্রস্তুতি</h3>
-                <p>Maintainer package publish করলে নিশ্চিত করবেন:</p>
-                <ol>
-                    <li><code>composer.json</code>-এ package name <code>tista-php/framework</code></li>
-                    <li>PHP requirement <code>^8.4</code></li>
-                    <li>GitHub repository Composer বা Packagist webhook দিয়ে যুক্ত</li>
-                    <li>Semantic version tag，例如 <code>v0.1.0</code></li>
-                </ol>
+                <h3>অন্য Composer project-এ core install</h3>
+                <p>Core API সরাসরি অন্য PHP project-এ ব্যবহার করতে চালান:</p>
+                <pre><code>composer require tista-php/framework-core</code></pre>
+                <p>Packagist-এ stable <code>v0.1.0</code> release আছে। Complete starter project package <code>tista-php/framework</code> এখনো Packagist-এ publish হয়নি।</p>
             </section>
 
             <section id="requirements" class="doc-section">

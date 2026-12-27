@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1b4c148830b2e22e17c1ca78d2ec09fa",
+    "content-hash": "27a4e9352be6335ea4de23cd7bea1b5c",
     "packages": [
         {
             "name": "graham-campbell/result-type",
@@ -402,34 +402,43 @@
         },
         {
             "name": "tista-php/framework-core",
-            "version": "0.1.0",
+            "version": "v0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Dayal574/framework-core.git",
+                "reference": "e3dd8d848e980846c43bf835e217168258492442"
+            },
             "dist": {
-                "type": "path",
-                "url": "core",
-                "reference": "a98d89ff1d06544ebe6b42ee3583f0a88b214d61"
+                "type": "zip",
+                "url": "https://api.github.com/repos/Dayal574/framework-core/zipball/e3dd8d848e980846c43bf835e217168258492442",
+                "reference": "e3dd8d848e980846c43bf835e217168258492442",
+                "shasum": ""
             },
             "require": {
                 "php": "^8.4"
             },
             "type": "library",
             "autoload": {
-                "psr-4": {
-                    "TistaPHP\\": "./"
-                },
                 "files": [
                     "Support/helpers.php",
                     "Database/helpers.php",
                     "Support/auth_helpers.php"
-                ]
+                ],
+                "psr-4": {
+                    "TistaPHP\\": "./"
+                }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
             "description": "Core runtime for the Tista PHP framework",
-            "transport-options": {
-                "symlink": false,
-                "relative": true
-            }
+            "support": {
+                "issues": "https://github.com/Dayal574/framework-core/issues",
+                "source": "https://github.com/Dayal574/framework-core/tree/v0.1.0"
+            },
+            "time": "2026-12-27T20:34:26+00:00",
+            "published-time": "2026-12-27T20:40:56+00:00"
         },
         {
             "name": "vlucas/phpdotenv",

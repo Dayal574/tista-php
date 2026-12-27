@@ -245,7 +245,7 @@ Security:
 - MySQL/MariaDB-তে query behavior, binding order, joins, nested conditions, null handling এবং writes test করতে হবে।
 - প্রতিটি method-এর signature, parameter, return type, exceptions এবং supported database behavior documentation-এ নির্দিষ্ট করতে হবে। Implement ও test না করা method API হিসেবে advertise করা যাবে না।
 
-প্রস্তাবিত internal files: `core/Database/DB.php`, `QueryBuilder.php`, `QueryExpression.php`। Global `DB` facade bootstrap থেকে register/load হবে। Query Builder optional usage; developer চাইলে শুধু existing helper functions ব্যবহার করতে পারবেন।
+প্রস্তাবিত internal files: `vendor/tista-php/framework-core/Database/DB.php`, `QueryBuilder.php`, `QueryExpression.php`। Global `DB` facade bootstrap থেকে register/load হবে। Query Builder optional usage; developer চাইলে শুধু existing helper functions ব্যবহার করতে পারবেন।
 
 ## 3.6 Authentication API
 
@@ -555,36 +555,6 @@ my-project/
 │   ├── auth.php
 │   └── modules.php
 │
-├── core/
-│   ├── composer.json
-│   ├── Application.php
-│   │
-│   ├── Auth/
-│   │   ├── Auth.php
-│   │   ├── AuthUser.php
-│   │   ├── AuthSchema.php
-│   │   └── AuthException.php
-│   │
-│   ├── Database/
-│   │   ├── Database.php
-│   │   ├── DB.php
-│   │   ├── QueryBuilder.php
-│   │   ├── QueryExpression.php
-│   │   ├── Query.php
-│   │   └── Schema.php
-│   │
-│   ├── Routing/
-│   │   └── FolderRouter.php
-│   │
-│   ├── Http/
-│   │   ├── Request.php
-│   │   └── Response.php
-│   │
-│   ├── Support/
-│   │   ├── helpers.php
-│   │   ├── Url.php
-│   │   └── Asset.php
-│
 ├── vendor/
 │   └── tista-php/
 │       └── framework-core/
@@ -638,8 +608,6 @@ my-project/
 │   └── modules/
 │       └── admin.json
 │
-├── vendor/
-│
 ├── .env
 ├── .env.example
 ├── .gitignore
@@ -669,29 +637,28 @@ Project Configuration:
 - `auth.php`: Authentication Table and Column Mapping.
 - `modules.php`: Installed Module Information.
 
-## `core/`
+## `vendor/tista-php/framework-core/`
 
-The Internal Engine of the Starter Kit.
+The Starter Kit's internal engine, installed as a Composer package. The
+application repository does not need a separate `core/` source folder.
 
-It will contain the implementation of Routing, Database, Authentication, Request, and Helpers.
-
-## `core/Auth/`
+## `vendor/tista-php/framework-core/Auth/`
 
 The Authentication Engine. It will handle Login, Logout, Current User, Role Checking, and Schema Mapping.
 
-## `core/Database/`
+## `vendor/tista-php/framework-core/Database/`
 
 The internal implementation of the PDO Connection, Database Helpers, and optional Laravel-style Fluent Query Builder. The global `DB` facade is available after bootstrap; developers may use it or ignore it and continue using the function-based helpers.
 
-## `core/Routing/`
+## `vendor/tista-php/framework-core/Routing/`
 
 It will resolve the URL to the corresponding Public Directory's `index.php`.
 
-## `core/Http/`
+## `vendor/tista-php/framework-core/Http/`
 
 Request and Response Handling.
 
-## `core/Support/`
+## `vendor/tista-php/framework-core/Support/`
 
 Global Helper Functions and URL/Asset Utilities.
 

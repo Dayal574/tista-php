@@ -421,6 +421,9 @@ Migration Generate করলেই তা Execute হবে না এবং See
 ``` text
 my-project/
 │
+├── Bootstrap/
+│   └── bootstrap.php
+│
 ├── app/
 │   ├── Controllers/
 │   ├── Models/
@@ -433,37 +436,9 @@ my-project/
 │   ├── auth.php
 │   └── modules.php
 │
-├── core/
-│   ├── Application.php
-│   │
-│   ├── Auth/
-│   │   ├── Auth.php
-│   │   ├── AuthUser.php
-│   │   ├── AuthSchema.php
-│   │   └── AuthException.php
-│   │
-│   ├── Database/
-│   │   ├── Database.php
-│   │   ├── DB.php
-│   │   ├── QueryBuilder.php
-│   │   ├── QueryExpression.php
-│   │   ├── Query.php
-│   │   └── Schema.php
-│   │
-│   ├── Routing/
-│   │   └── FolderRouter.php
-│   │
-│   ├── Http/
-│   │   ├── Request.php
-│   │   └── Response.php
-│   │
-│   ├── Support/
-│   │   ├── helpers.php
-│   │   ├── Url.php
-│   │   └── Asset.php
-│   │
-│   └── Bootstrap/
-│       └── bootstrap.php
+├── vendor/
+│   └── tista-php/
+│       └── framework-core/  # Composer-installed framework package
 │
 ├── database/
 │   ├── migrations/
@@ -547,31 +522,29 @@ Project Configuration:
 -   `auth.php`: Authentication Table এবং Column Mapping।
 -   `modules.php`: Installed Module Information।
 
-## `core/`
+## `vendor/tista-php/framework-core/`
 
-Starter Kit-এর Internal Engine।
+Composer থেকে install হওয়া Starter Kit-এর Internal Engine। Application
+Repository-তে Framework-এর `core/` Source Folder রাখতে হবে না।
 
-এখানে Routing, Database, Authentication, Request এবং Helper-এর
-Implementation থাকবে।
-
-## `core/Auth/`
+## `vendor/tista-php/framework-core/Auth/`
 
 Authentication Engine। Login, Logout, Current User, Role Checking এবং
 Schema Mapping পরিচালনা করবে।
 
-## `core/Database/`
+## `vendor/tista-php/framework-core/Database/`
 
 PDO Connection এবং Database Helper-এর Internal Implementation।
 
-## `core/Routing/`
+## `vendor/tista-php/framework-core/Routing/`
 
 URL থেকে সংশ্লিষ্ট Public Directory-এর `index.php` Resolve করবে।
 
-## `core/Http/`
+## `vendor/tista-php/framework-core/Http/`
 
 Request এবং Response Handling।
 
-## `core/Support/`
+## `vendor/tista-php/framework-core/Support/`
 
 Global Helper Function এবং URL/Asset Utility।
 

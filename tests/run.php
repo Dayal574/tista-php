@@ -58,10 +58,27 @@ $corePackageInstalled = class_exists(\Composer\InstalledVersions::class) &&
 $corePackagePath = $corePackageInstalled
     ? \Composer\InstalledVersions::getInstallPath('tista-php/framework-core')
     : null;
+$composerManifest = json_decode(
+    (string) file_get_contents(dirname(__DIR__) . '/composer.json'),
+    true
+);
+$composerLock = json_decode(
+    (string) file_get_contents(dirname(__DIR__) . '/composer.lock'),
+    true
+);
+$lockedCorePackages = is_array($composerLock)
+    ? array_values(array_filter(
+        $composerLock['packages'] ?? [],
+        static fn (array $package): bool => ($package['name'] ?? null) === 'tista-php/framework-core'
+    ))
+    : [];
+$lockedCore = $lockedCorePackages[0] ?? [];
 $check(is_string($corePackagePath) &&
     realpath($corePackagePath) === realpath(dirname(__DIR__) . '/vendor/tista-php/framework-core') &&
-    defined('BASEDIR') && BASEDIR === dirname(__DIR__),
-    'Composer installs framework core in vendor and bootstrap keeps the app root');
+    defined('BASEDIR') && BASEDIR === dirname(__DIR__) &&
+    is_array($composerManifest) && !isset($composerManifest['repositories']) &&
+    ($lockedCore['dist']['type'] ?? null) !== 'path',
+    'Composer installs published framework core in vendor without a local path repository');
 $consoleDirectory = dirname(__DIR__) . '/app/Console';
 $artisanEntryPoint = (string) file_get_contents(dirname(__DIR__) . '/artisan');
 $check(is_file($consoleDirectory . '/Artisan.php') &&
