@@ -14,7 +14,9 @@ if (!defined('APP_BOOTSTRAPPED')) {
     <div class="footer-shell">
         <div class="footer-brand">
             <a class="brand" href="/">
-                <span class="brand-mark"><b>T</b></span>
+                <span class="brand-mark">
+                    <b>T</b>
+                </span>
                 <span>Tista PHP</span>
             </a>
             <p>Write PHP. Build Faster.<br>Stay in Control.</p>
@@ -37,10 +39,14 @@ if (!defined('APP_BOOTSTRAPPED')) {
             <h3>Community</h3>
             <a href="https://github.com/Dayal574/tista-php" target="_blank" rel="noreferrer">GitHub</a>
             <a href="https://github.com/Dayal574/tista-php/issues" target="_blank" rel="noreferrer">Issues</a>
+            <a href="https://packagist.org/packages/dayal/tistaphp" target="_blank" rel="noreferrer">Packagist</a>
         </div>
     </div>
     <div class="footer-bottom">
         <span>© <?= e((string) date('Y')) ?> Tista PHP</span>
-        <div><a href="/docs#security">Security</a><a href="/docs#installation">Status: v0.1</a></div>
+        <div>
+            <a href="/docs#security">Security</a>
+            <a href="/docs#installation">Stable: v0.1.0</a>
+        </div>
     </div>
 </footer>

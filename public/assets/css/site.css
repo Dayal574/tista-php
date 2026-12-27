@@ -653,7 +653,7 @@ a {
 }
 
 .installation-section {
-    min-height: 310px;
+    min-height: 350px;
     display: grid;
     grid-template-columns: 43% 57%;
     align-items: center;
@@ -672,8 +672,20 @@ a {
     line-height: 1.7;
 }
 
+.install-platform-note {
+    font-size: 13px;
+}
+
+.text-link {
+    display: inline-flex;
+    gap: 8px;
+    color: var(--blue);
+    font-size: 14px;
+    font-weight: 700;
+}
+
 .install-terminal {
-    height: 220px;
+    min-height: 250px;
     margin: 45px;
     overflow: hidden;
     border-radius: 7px;
@@ -709,7 +721,7 @@ a {
 }
 
 .terminal-body {
-    padding: 28px;
+    padding: 22px 28px;
     color: #b9c5d8;
     font-family: "JetBrains Mono", monospace;
     font-size: 12px;
@@ -722,6 +734,225 @@ a {
 
 .terminal-body small {
     color: #718096;
+}
+
+.home-detail-section,
+.home-structure,
+.home-capabilities {
+    padding-top: 68px;
+    padding-bottom: 76px;
+    border-top: 1px solid var(--line);
+}
+
+.detail-card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+.detail-card {
+    min-height: 220px;
+    padding: 25px;
+    border: 1px solid var(--line);
+    background: #fff;
+}
+
+.detail-card > span {
+    color: var(--blue);
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.detail-card h3 {
+    margin: 18px 0 10px;
+    font-size: 21px;
+    line-height: 1.35;
+}
+
+.detail-card p,
+.structure-notes p,
+.home-next p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.detail-card code,
+.structure-notes code,
+.install-platform-note code,
+.capability-list code,
+.capability-note code {
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: #eef1f5;
+    color: #31405e;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.84em;
+}
+
+.home-structure {
+    background: #fafbfc;
+}
+
+.home-structure-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 28px;
+    align-items: stretch;
+}
+
+.structure-tree {
+    margin: 0;
+    padding: 26px;
+    overflow-x: auto;
+    border: 1px solid #293244;
+    border-radius: 6px;
+    background: #111827;
+    color: #dce5f4;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.structure-tree code {
+    font: inherit;
+}
+
+.structure-notes {
+    display: grid;
+    align-content: center;
+    gap: 20px;
+}
+
+.structure-notes article {
+    padding-bottom: 17px;
+    border-bottom: 1px solid var(--line);
+}
+
+.structure-notes h3 {
+    margin: 0 0 5px;
+    font-size: 18px;
+}
+
+.structure-notes a {
+    color: var(--blue);
+    font-weight: 700;
+}
+
+.capability-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+}
+
+.capability-list article {
+    min-height: 135px;
+    padding: 22px;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+
+.capability-list b {
+    font-size: 16px;
+}
+
+.capability-list p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.capability-note {
+    margin: 18px 0 0;
+    padding: 16px 18px;
+    border-left: 3px solid #f2b84b;
+    background: #fff8e8;
+    color: #555d69;
+    line-height: 1.7;
+}
+
+.capability-note a {
+    color: var(--blue);
+    font-weight: 700;
+}
+
+.home-next {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    margin-bottom: 80px;
+    padding-top: 30px;
+    padding-bottom: 30px;
+    border: 1px solid var(--line);
+    background: #fafbfc;
+}
+
+.home-next h2 {
+    margin: 0 0 8px;
+    font-size: 30px;
+}
+
+.home-next p {
+    max-width: 650px;
+}
+
+.api-table {
+    width: 100%;
+    margin: 16px 0;
+    border-collapse: collapse;
+    border: 1px solid var(--line);
+    font-size: 14px;
+}
+
+.api-table th,
+.api-table td {
+    padding: 11px 13px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+    line-height: 1.6;
+}
+
+.api-table th {
+    background: #f7f8fa;
+    color: #343943;
+    font-size: 12px;
+}
+
+.api-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.api-table td:first-child {
+    width: 38%;
+}
+
+.api-table code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.folder-tree {
+    margin: 16px 0;
+    padding: 20px;
+    overflow-x: auto;
+    border: 1px solid #283246;
+    border-radius: 6px;
+    background: #111827;
+    color: #dce5f4;
+    font: 12px/1.75 "JetBrains Mono", monospace;
+}
+
+.folder-tree code {
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
 }
 
 .site-footer {
@@ -1073,6 +1304,11 @@ a {
         grid-template-columns: 1fr;
     }
 
+    .detail-card-grid,
+    .home-structure-grid {
+        grid-template-columns: 1fr;
+    }
+
     .installation-section {
         grid-template-columns: 1fr;
     }
@@ -1209,12 +1445,33 @@ a {
         margin-bottom: 50px;
     }
 
+    .home-detail-section,
+    .home-structure,
+    .home-capabilities {
+        padding-top: 50px;
+        padding-bottom: 55px;
+    }
+
+    .detail-card {
+        min-height: auto;
+    }
+
+    .capability-list {
+        grid-template-columns: 1fr;
+    }
+
+    .home-next {
+        align-items: stretch;
+        flex-direction: column;
+        margin-bottom: 50px;
+    }
+
     .installation-copy {
         padding: 30px 24px 10px;
     }
 
     .install-terminal {
-        height: 190px;
+        min-height: 230px;
         margin: 24px;
     }
 
@@ -1276,5 +1533,15 @@ a {
     .route-table span,
     .command-list span {
         margin-top: 4px;
+    }
+
+    .api-table {
+        display: block;
+        overflow-x: auto;
+    }
+
+    .api-table th,
+    .api-table td {
+        min-width: 160px;
     }
 }
