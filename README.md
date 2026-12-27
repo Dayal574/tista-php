@@ -1,47 +1,49 @@
 # Tista PHP
 
-Tista PHP হলো PHP 8.4+ ভিত্তিক একটি lightweight starter framework—folder-based page, native PHP function, PDO database helper, optional Query Builder এবং Artisan CLI-সহ। এটি Laravel-এর বিকল্প বা পূর্ণাঙ্গ MVC/ORM stack নয়; প্রয়োজনীয় কাজের জন্য ছোট একটি foundation, যার architecture developer নিজের প্রয়োজনমতো বেছে নিতে পারেন।
+[English](./README.md) | [বাংলা](./README-BN.md)
 
-Framework core আলাদা Composer package: [`tista-php/framework-core`](https://packagist.org/packages/tista-php/framework-core)। Packagist-এ stable `v0.1.0` প্রকাশিত। Complete starter application-এর Composer package name `dayal/tistaphp`; repository Packagist-এ submit করে stable Git tag publish হলে এটি `composer create-project` দিয়ে install করা যাবে।
+Tista PHP is a lightweight PHP 8.4+ starter framework with folder-based pages, native PHP functions, PDO database helpers, an optional Query Builder, and an Artisan CLI. It is not a Laravel replacement or a full MVC/ORM stack. It provides a small foundation and lets each developer choose the architecture that fits the application.
 
-## দর্শন: কেন Tista PHP
+The framework core is a separate Composer package: [`tista-php/framework-core`](https://packagist.org/packages/tista-php/framework-core), published on Packagist as stable `v0.1.0`. The complete starter application package is `dayal/tistaphp`; after the repository is submitted to Packagist and a stable Git tag is published, it can be installed with `composer create-project`.
 
-- **PHP-কে সরাসরি ব্যবহার:** সাধারণ page-এর জন্য controller, route registration বা container বাধ্যতামূলক নয়। `public/about/index.php`-ই `/about` page।
-- **Function-first, OOP optional:** global helper দিয়ে দ্রুত কাজ করা যায়; প্রয়োজন হলে Controller, Model, Service বা class ব্যবহার করা যায়।
-- **কোনো ORM বাধ্যতামূলক নয়:** PDO helper অথবা fluent Query Builder—যেটি সুবিধাজনক সেটি বেছে নিন। Query Builder SQL তৈরির API, ORM নয়।
-- **ছোট ও স্পষ্ট surface area:** framework routing, database, session/auth helper, reusable partial এবং scaffolding দেয়; application-এর control application-এর কাছেই থাকে।
-- **নিরাপদ defaults:** prepared statement, identifier validation, output escaping, CSRF helper, session hardening এবং page-path traversal protection।
-- **Core আলাদা, application আলাদা:** Composer core package `vendor/`-এ থাকে। app repository-তে framework-এর source copy বা local path repository লাগে না।
+## Philosophy: Why Tista PHP
 
-## ফিচার এক নজরে
+- **Use PHP directly:** A simple page does not require a controller, route registration, or container. `public/about/index.php` is the `/about` page.
+- **Function-first, OOP optional:** Use global helpers for quick work, and add Controllers, Models, Services, or other classes when useful.
+- **No mandatory ORM:** Choose PDO helpers or the fluent Query Builder. The Query Builder builds SQL; it is not an ORM.
+- **Small and explicit surface area:** The framework provides routing, database, session/auth helpers, reusable partials, and scaffolding while keeping control in the application.
+- **Secure defaults:** Prepared statements, identifier validation, output escaping, CSRF helpers, session hardening, and page-path traversal protection.
+- **Separate core and application:** The Composer core package lives in `vendor/`. The application repository does not need a copied framework source tree or a local path repository.
 
-- Folder-based clean URL: URL-এর শেষ directory-র `index.php` page entry point।
-- `Bootstrap/bootstrap.php`-এ একক application bootstrap।
-- `.env`-এর মাধ্যমে environment configuration।
-- MySQL/MariaDB (PDO `mysql`) এবং SQLite (PDO `sqlite`) support।
-- Prepared-statement database helper ও optional Laravel-inspired fluent Query Builder।
-- Timestamped migration, driver-independent basic schema builder এবং named seeder।
-- Configurable user table/column mapping-সহ session-backed authentication helper।
-- HTML escaping, URL/asset, redirect, request input, CSRF এবং reusable partial helper।
-- Page, Controller, Model, Migration ও Seeder scaffold করার CLI।
-- Apache rewrite, Nginx example এবং PHP development server router।
+## Features at a glance
 
-এই starter-এ full router/controller dispatcher, ORM, authorization policy engine, automatic validation, flash-message API বা Admin Panel অন্তর্ভুক্ত নয়। Controller ও Model scaffold কেবল class তৈরি করে; controller-এর method-কে URL-এর সঙ্গে যুক্ত করে না।
+- Folder-based clean URLs: the last directory's `index.php` is the page entry point.
+- One canonical application bootstrap in `Bootstrap/bootstrap.php`.
+- Environment configuration through `.env`.
+- MySQL/MariaDB (`pdo_mysql`) and SQLite (`pdo_sqlite`) support.
+- Prepared-statement database helpers and an optional Laravel-inspired fluent Query Builder.
+- Timestamped migrations, a driver-independent basic schema builder, and named seeders.
+- Session-backed authentication helpers with configurable user table/column mapping.
+- HTML escaping, URL/asset generation, redirects, request input, CSRF, and reusable partial helpers.
+- CLI scaffolding for Pages, Controllers, Models, Migrations, and Seeders.
+- Apache rewrite rules, an Nginx example, and a PHP development-server router.
+
+This starter does not include a full router/controller dispatcher, ORM, authorization policy engine, automatic validation, flash-message API, or Admin Panel. Controller and Model scaffolds only create classes; they do not connect controller methods to URLs.
 
 ## Requirements
 
 - PHP `^8.4`
 - Composer 2
-- `pdo_mysql` (MySQL/MariaDB) অথবা `pdo_sqlite` (SQLite)
-- Local development-এর জন্য PHP CLI; production-এ Apache বা Nginx ও PHP-FPM
+- `pdo_mysql` (MySQL/MariaDB) or `pdo_sqlite` (SQLite)
+- PHP CLI for local development; Apache or Nginx with PHP-FPM for production
 
-Core package নিজে PHP `^8.4` চায়। Application project-এ `vlucas/phpdotenv` ব্যবহার করা হয়।
+The core package itself requires PHP `^8.4`. The application uses `vlucas/phpdotenv`.
 
-## Install ও চালু করা
+## Install and run
 
-### Packagist থেকে starter application
+### Starter application from Packagist
 
-Repository Packagist-এ submit এবং stable release/tag প্রকাশের পর:
+After the repository is submitted to Packagist and a stable release/tag is published:
 
 ```bash
 composer create-project dayal/tistaphp my-app
@@ -50,11 +52,11 @@ composer install
 php artisan serve
 ```
 
-`composer create-project` প্রথমবারেই dependency install করে; এর পরের `composer install` একই lockfile নিশ্চিত করে এবং সাধারণত কোনো পরিবর্তন করবে না। Database ব্যবহার করতে `.env.example` কপি করে `.env` বানান, database credentials দিন, তারপর `php artisan migrate` চালান। Stable Git tag ছাড়া Packagist থেকে নির্দিষ্ট stable package version resolve নাও হতে পারে।
+`composer create-project` installs dependencies the first time. The subsequent `composer install` confirms the lockfile and usually makes no changes. To use a database, copy `.env.example` to `.env`, enter database credentials, and run `php artisan migrate`. Without a stable Git tag, Packagist may not resolve a stable package version.
 
-### GitHub থেকে starter application
+### Starter application from GitHub
 
-Packagist submit হওয়ার আগে অথবা Git clone পছন্দ হলে:
+Use Git clone before Packagist submission or if you prefer a local clone:
 
 ```bash
 git clone https://github.com/Dayal574/tista-php.git
@@ -62,7 +64,7 @@ cd tista-php
 composer install
 ```
 
-`.env.example` কপি করে `.env` তৈরি করুন।
+Copy `.env.example` to `.env`.
 
 PowerShell:
 
@@ -76,37 +78,37 @@ macOS/Linux:
 cp .env.example .env
 ```
 
-তারপর `.env`-এ database settings দিন। MySQL ব্যবহার করলে আগে empty database/schema তৈরি করুন; SQLite ব্যবহার করলে নিচের configuration দিন:
+Set the database settings in `.env`. For MySQL, create an empty database/schema first. For SQLite, use:
 
 ```dotenv
 DB_CONNECTION=sqlite
 DB_DATABASE=database/database.sqlite
 ```
 
-Migration চালিয়ে development server শুরু করুন:
+Run migrations and start the development server:
 
 ```bash
 php artisan migrate
 php artisan serve
 ```
 
-Server `http://127.0.0.1:8000`-এ চালু হয়। `serve` command host বা port argument নেয় না; এটি development-এর জন্য, production-এর জন্য নয়।
+The server runs at `http://127.0.0.1:8000`. The `serve` command does not accept host or port arguments; it is for development, not production.
 
-### শুধু Composer core package
+### Install only the Composer core package
 
-অন্য Composer project-এ core package যোগ করতে:
+To add the core package to another Composer project:
 
 ```bash
 composer require tista-php/framework-core
 ```
 
-এই command শুধু framework core install করে—starter application, `Bootstrap/bootstrap.php`, app config বা Artisan CLI তৈরি করে না। Global helper Composer autoload-এ পাওয়া যায়, কিন্তু DB facade চালানোর জন্য application-কে configured `TistaPHP\Database\Database` instance `TistaPHP\Database\DB::setDatabase()`-এ দিতে হবে। Ready-to-run starter চাইলে এই repository clone করুন।
+This command installs only the framework core; it does not create the starter application, `Bootstrap/bootstrap.php`, app configuration, or Artisan CLI. Global helpers are available through Composer autoloading, but to use the DB facade the application must pass a configured `TistaPHP\Database\Database` instance to `TistaPHP\Database\DB::setDatabase()`. Clone this repository if you need a ready-to-run starter.
 
 ## Configuration
 
 ### `.env`
 
-Project-এর `.env` Git-এ commit করা হয় না। `.env.example`-এ local development-এর sample values আছে:
+The project's `.env` file is not committed to Git. `.env.example` contains sample local-development values:
 
 ```dotenv
 APP_NAME="Tista PHP"
@@ -124,18 +126,18 @@ DB_PASSWORD=
 SESSION_SECURE_COOKIE=false
 ```
 
-Production-এ `APP_DEBUG=false`, বাস্তব HTTPS `APP_URL`, শক্তিশালী database credentials এবং HTTPS site-এর জন্য `SESSION_SECURE_COOKIE=true` ব্যবহার করুন। Secret `.env`-এ রাখুন; source control-এ নয়।
+In production, use `APP_DEBUG=false`, the real HTTPS `APP_URL`, strong database credentials, and `SESSION_SECURE_COOKIE=true` for an HTTPS site. Keep secrets in `.env`, not in source control.
 
-### Config file ও key
+### Configuration files and keys
 
-- `config/app.php`: `name`, `url`, `env`, `debug`, `timezone`, `asset_url`। মানগুলো যথাক্রমে `APP_NAME`, `APP_URL`, `APP_ENV`, `APP_DEBUG`, `APP_TIMEZONE`, `ASSET_URL` থেকে আসে।
-- `config/database.php`: `default` connection এবং `connections.mysql` / `connections.sqlite`। `DB_CONNECTION` default driver নির্ধারণ করে।
-- `config/auth.php`: authentication table, column mapping এবং rate limit।
-- `config/modules.php`: optional module-এর installation metadata; বর্তমানে `storage/modules/admin.json` দিয়ে admin status চিহ্নিত হয়।
+- `config/app.php`: `name`, `url`, `env`, `debug`, `timezone`, and `asset_url`. These values come from `APP_NAME`, `APP_URL`, `APP_ENV`, `APP_DEBUG`, `APP_TIMEZONE`, and `ASSET_URL`, respectively.
+- `config/database.php`: the `default` connection and `connections.mysql` / `connections.sqlite`. `DB_CONNECTION` selects the default driver.
+- `config/auth.php`: authentication table, column mapping, and rate limit.
+- `config/modules.php`: optional module installation metadata; currently, `storage/modules/admin.json` indicates Admin status.
 
-MySQL default driver। `.env` থেকে মূল key: `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`। SQLite-এ `DB_DATABASE` হলো SQLite file-এর path। Framework connection প্রথম database operation-এর সময় তৈরি করে—শুধু bootstrap load করলে connection খোলে না।
+MySQL is the default driver. The main `.env` keys are `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD`. For SQLite, `DB_DATABASE` is the SQLite file path. The framework creates a database connection on the first database operation; loading the bootstrap alone does not open one.
 
-Bootstrap config-গুলো `$GLOBALS['TISTA_CONFIG']`-এ রাখে। Dot notation-এ পড়তে `config('database.default')` ব্যবহার করুন।
+The bootstrap stores configuration in `$GLOBALS['TISTA_CONFIG']`. Read values with dot notation, for example `config('database.default')`.
 
 ## Project structure
 
@@ -189,115 +191,115 @@ tista-php/
 │   └── run.php
 ├── vendor/
 │   └── tista-php/
-│       └── framework-core/  # Composer-managed; edit নয়
+│       └── framework-core/  # Composer-managed; do not edit
 ├── .env.example
 ├── artisan
 ├── composer.json
 └── composer.lock
 ```
 
-### কোন folder কী কাজ করে
+### Folder responsibilities
 
-- `Bootstrap/`: application-এর canonical bootstrap। Composer autoload, `.env`, config, database facade, error handler ও PHP session প্রস্তুত করে।
-- `app/Console/`: application-owned Artisan implementation এবং PHP built-in server-এর development router। Framework core install-এর আগেও help/scaffold command চলে।
-- `app/Controllers/`: optional application controller। `Controller.php` খালি abstract base; routing বা controller dispatch যোগ করে না।
-- `app/Models/`: optional plain PHP model class রাখার জায়গা। ORM/Active Record নেই।
-- `app/Services/`: application-specific service class-এর জায়গা।
-- `app/Helpers/`: application-এর নিজস্ব helper function-এর জায়গা। `app/Helpers/functions.php` Composer autoload-এর `files` list-এ আছে।
-- `config/`: application, database, auth ও optional module configuration।
-- `database/migrations/`: timestamped schema migration।
-- `database/seeders/`: database data insert করার seeder।
-- `public/`: একমাত্র web document root। Page entry point, CSS, JavaScript, image এবং include করা reusable PHP template এখানে থাকে।
-- `storage/cache/`: authentication rate-limit state এবং framework cache-এর জায়গা; `optimize:clear` সরাসরি এই directory-র cache file মুছে।
-- `storage/logs/`, `storage/sessions/`: runtime data রাখার reserved directory; session storage path PHP default-এ বদলায় না। বর্তমান error handler PHP-এর `error_log()` ব্যবহার করে।
-- `storage/modules/`: optional module metadata; admin manifest থাকলে `config/modules.php` admin installed দেখায়।
-- `vendor/`: Composer-managed dependency। `vendor/tista-php/framework-core` হাতে edit করবেন না; source আলাদা package/repository-তে।
-- `deploy/`: production Nginx configuration example।
-- `tests/`: SQLite integration test suite।
+- `Bootstrap/`: the canonical application bootstrap. It prepares Composer autoloading, `.env`, configuration, the database facade, the error handler, and the PHP session.
+- `app/Console/`: the application-owned Artisan implementation and PHP built-in development-server router. Help/scaffolding commands work even before the framework core is installed.
+- `app/Controllers/`: optional application controllers. `Controller.php` is an empty abstract base; it does not add routing or controller dispatch.
+- `app/Models/`: a place for optional plain PHP model classes. There is no ORM/Active Record.
+- `app/Services/`: a place for application-specific service classes.
+- `app/Helpers/`: a place for application-specific helper functions. `app/Helpers/functions.php` is in Composer's autoload `files` list.
+- `config/`: application, database, auth, and optional module configuration.
+- `database/migrations/`: timestamped schema migrations.
+- `database/seeders/`: seeders for inserting database data.
+- `public/`: the only web document root. Page entry points, CSS, JavaScript, images, and included reusable PHP templates live here.
+- `storage/cache/`: authentication rate-limit state and framework cache. `optimize:clear` removes direct cache files from this directory.
+- `storage/logs/`, `storage/sessions/`: reserved directories for runtime data. PHP's default session storage path is not changed; the current error handler uses PHP's `error_log()`.
+- `storage/modules/`: optional module metadata; an Admin manifest makes `config/modules.php` report Admin as installed.
+- `vendor/`: Composer-managed dependencies. Do not edit `vendor/tista-php/framework-core` by hand; its source lives in a separate package/repository.
+- `deploy/`: a production Nginx configuration example.
+- `tests/`: the SQLite integration test suite.
 
-## Bootstrap ও page routing
+## Bootstrap and page routing
 
-প্রতিটি page-এ framework helper ব্যবহারের আগে canonical bootstrap require করুন। Root page-এর জন্য:
+Require the canonical bootstrap before using framework helpers on a page. For the root page:
 
 ```php
 <?php
 require_once dirname(__DIR__) . '/Bootstrap/bootstrap.php';
 ```
 
-`public/about/index.php`-এর মতো nested page-এ:
+For a nested page such as `public/about/index.php`:
 
 ```php
 <?php
 require_once dirname(__DIR__, 2) . '/Bootstrap/bootstrap.php';
 ```
 
-URL-এর mapping:
+URL mapping:
 
 - `/` → `public/index.php`
 - `/about` → `public/about/index.php`
 - `/admin/users` → `public/admin/users/index.php`
 
-প্রতিটি page directory-তে `index.php` রাখুন। Route/controller registry লাগে না। Built-in server `php artisan serve` `app/Console/dev-router.php` ব্যবহার করে; Apache-এর rewrite rules `public/.htaccess`-এ এবং Nginx example `deploy/nginx.conf.example`-এ আছে। Production web server-এর document root অবশ্যই `public/` হবে। `app/`, `Bootstrap/`, `config/`, `database/`, `storage/`, `.env` বা `vendor/` public করবেন না।
+Place an `index.php` in each page directory. No route/controller registry is required. The built-in server started with `php artisan serve` uses `app/Console/dev-router.php`; Apache rewrite rules are in `public/.htaccess`, and the Nginx example is `deploy/nginx.conf.example`. The production web-server document root must be `public/`. Do not expose `app/`, `Bootstrap/`, `config/`, `database/`, `storage/`, `.env`, or `vendor/`.
 
-Direct `.php` request এবং `partials/`, `components/`, `content/` folder-এর direct web access server rules-এ block করা হয়। এগুলো page থেকে include করার জন্য, direct endpoint নয়।
+Direct `.php` requests and direct web access to `partials/`, `components/`, and `content/` directories are blocked by server rules. These files are included from pages; they are not direct endpoints.
 
-## Page, layout ও reusable template
+## Pages, layouts, and reusable templates
 
-Page scaffold:
+Scaffold pages with:
 
 ```bash
 php artisan create:page about
 php artisan create:page admin/users --layout --static
 ```
 
-`--layout` ও `--static` একসঙ্গে বা আলাদাভাবে ব্যবহার করা যায়। `--layout` page-specific `partials/`, `components/` ও `content/` template তৈরি করে; `--static` page-specific CSS/JS এবং `assets/images/` তৈরি করে। Page path URL-style forward slash দিয়ে লিখুন, যেমন `admin/users`; traversal, encoded path, symbolic link এবং existing file overwrite reject হয়।
+`--layout` and `--static` can be used separately or together. `--layout` creates page-specific `partials/`, `components/`, and `content/` templates; `--static` creates page-specific CSS/JS and `assets/images/`. Write page paths in URL style with forward slashes, such as `admin/users`. Traversal, encoded paths, symbolic links, and overwriting existing files are rejected.
 
-Page-এ global layout ব্যবহার:
+Use the global layout from a page:
 
 ```php
 <?php
 require_once dirname(__DIR__, 2) . '/Bootstrap/bootstrap.php';
 
 $user = getRow('users', ['id' => 10]);
-getHeader(); // public/about/partials/header.php না পেলে parent folder-এ খোঁজে
+getHeader(); // Searches parent folders if public/about/partials/header.php is absent.
 ?>
 <main>
-    <h1><?= e($user['name'] ?? 'অতিথি') ?></h1>
+    <h1><?= e($user['name'] ?? 'Guest') ?></h1>
 </main>
 <?php getFooter(); ?>
 ```
 
-Reusable helper-এর explicit directory `public/`-এর relative path এবং সরাসরি template যে folder-এ আছে সেটি দিতে হয়। যেমন `getHeader('partials')` `public/partials/header.php` include করে, আর `getComponent('about/components', 'alert')` `public/about/components/alert.php` include করে। Directory argument না দিলে current page directory থেকে public root পর্যন্ত hierarchy-তে খোঁজে; কিছু না পেলে current page directory-তে missing reusable PHP file তৈরি করে। Explicit directory দিলে file না থাকলে exception হয়, auto-create হয় না। Include হওয়া file output নিজে echo করে।
+An explicit directory passed to a reusable helper is relative to `public/` and should name the folder containing the template. For example, `getHeader('partials')` includes `public/partials/header.php`, while `getComponent('about/components', 'alert')` includes `public/about/components/alert.php`. Without a directory argument, the resolver searches from the current page directory up to the public root; if no file is found, it creates the missing reusable PHP file in the current page directory. With an explicit directory, a missing file throws an exception and is not auto-created. The included file emits its own output.
 
 ## Global helper API
 
-Composer autoload ও canonical bootstrap-এর পরে core-এর global helper পাওয়া যায়। Core helper function-গুলো `function_exists()` দিয়ে guard করা। Application-specific helper `app/Helpers/functions.php`-এ রাখা যায়।
+Core global helpers are available after Composer autoloading and the canonical bootstrap. Core helper functions are guarded with `function_exists()`. Put application-specific helpers in `app/Helpers/functions.php`.
 
-### Config, environment, output ও URL
+### Configuration, environment, output, and URLs
 
-- `config(string $key, mixed $default = null): mixed` — `$GLOBALS['TISTA_CONFIG']` থেকে dot notation key পড়ে; key না থাকলে `$default` ফেরত দেয়। উদাহরণ: `config('app.name', 'My App')`।
-- `env(string $key, mixed $default = null): mixed` — environment value খোঁজে `$_ENV`, `$_SERVER`, তারপর `getenv()`-এ; না পেলে default।
-- `e(mixed $value): string` — HTML text বা quoted HTML attribute-এর জন্য `htmlspecialchars` দিয়ে escape করে। Scalar, `Stringable` বা `null` গ্রহণ করে; array/object হলে `InvalidArgumentException`। JavaScript, CSS, URL বা SQL escape করার API নয়।
-- `url(string $path = ''): string` — `app.url`-এর সঙ্গে relative path যুক্ত করে। Empty path-এ app base URL (না থাকলে `/`) দেয়। External URL, traversal বা invalid control character reject করে।
-- `asset(string $path): string` — static asset URL তৈরি করে। `app.asset_url` থাকলে সেটি prefix, নইলে `url()` ব্যবহার করে; empty/external/traversal path reject হয়।
-- `redirect(string $to, int $status = 302): never` — `Location` header পাঠিয়ে execution শেষ করে। Status হতে পারে `300`, `301`, `302`, `303`, `307`, `308`; absolute URL হলে configured `app.url`-এর একই scheme/host/port হতে হবে।
+- `config(string $key, mixed $default = null): mixed` — reads a dot-notation key from `$GLOBALS['TISTA_CONFIG']`; returns `$default` if the key is missing. Example: `config('app.name', 'My App')`.
+- `env(string $key, mixed $default = null): mixed` — looks for an environment value in `$_ENV`, then `$_SERVER`, then `getenv()`; returns the default if missing.
+- `e(mixed $value): string` — escapes HTML text or quoted HTML attributes with `htmlspecialchars`. Accepts scalars, `Stringable`, or `null`; arrays/objects throw `InvalidArgumentException`. It is not an API for escaping JavaScript, CSS, URLs, or SQL.
+- `url(string $path = ''): string` — joins a relative path to `app.url`. An empty path returns the app base URL (or `/` if unavailable). External URLs, traversal, and invalid control characters are rejected.
+- `asset(string $path): string` — builds a static asset URL. Uses `app.asset_url` as a prefix when configured, otherwise uses `url()`; empty, external, and traversal paths are rejected.
+- `redirect(string $to, int $status = 302): never` — sends a `Location` header and ends execution. Allowed statuses are `300`, `301`, `302`, `303`, `307`, and `308`; an absolute URL must use the same scheme/host/port as configured `app.url`.
 
-### Request, old input ও CSRF
+### Request, old input, and CSRF
 
-- `requestMethod(): string` — uppercase HTTP method; method অনুপস্থিত বা invalid হলে `GET`।
-- `requestPath(): string` — current request-এর path, query string ছাড়া, leading `/`-সহ।
-- `input(string $key, mixed $default = null): mixed` — প্রথমে `$_POST`, তারপর `$_GET`; না পেলে default। এটি validation/filtering করে না।
-- `old(string $key, mixed $default = null): mixed` — `$_SESSION['_old_input']` থেকে আগের input পড়ে। key-তে `password`, `secret`, `token` বা `authorization` থাকলে value ফেরত দেয় না; default দেয়। পুরোনো input session-এ সংরক্ষণ করা application-এর দায়িত্ব।
-- `csrfToken(): string` — active session-এ random CSRF token তৈরি/ফেরত দেয়। Session active না থাকলে `RuntimeException`।
-- `csrfField(): string` — `_token` নামে escaped hidden input তৈরি করে।
-- `verifyCsrf(?string $token = null): bool` — দেওয়া token, অথবা POST-এর string `_token`, session token-এর সঙ্গে constant-time compare করে। এটি নিজে কোনো request block করে না—state-changing action-এ return value পরীক্ষা করুন।
+- `requestMethod(): string` — returns the uppercase HTTP method; returns `GET` if the method is missing or invalid.
+- `requestPath(): string` — returns the current request path with a leading `/` and without the query string.
+- `input(string $key, mixed $default = null): mixed` — checks `$_POST` first, then `$_GET`; returns the default if missing. It does not validate or filter input.
+- `old(string $key, mixed $default = null): mixed` — reads prior input from `$_SESSION['_old_input']`. For keys containing `password`, `secret`, `token`, or `authorization`, it returns the default instead of a stored value. The application is responsible for storing old input in the session.
+- `csrfToken(): string` — creates or returns a random CSRF token in the active session. Throws `RuntimeException` if the session is not active.
+- `csrfField(): string` — creates an escaped hidden input named `_token`.
+- `verifyCsrf(?string $token = null): bool` — constant-time compares the supplied token, or a string POST `_token`, with the session token. It does not block a request by itself; check its result in state-changing actions.
 
-Form উদাহরণ:
+Form example:
 
 ```php
 <form method="post">
     <?= csrfField() ?>
-    <button type="submit">সংরক্ষণ</button>
+    <button type="submit">Save</button>
 </form>
 ```
 
@@ -310,61 +312,61 @@ if (requestMethod() === 'POST' && !verifyCsrf()) {
 }
 ```
 
-### Partial, component ও content
+### Partials, components, and content
 
-- `tistaPartial(string $type, string $name, ?string $directory = null): void` — `$type` অবশ্যই `partials`, `components` বা `content`; `$name` file name (`.php` ছাড়া)। `$directory` দিলে সেটি `public/`-relative template folder।
-- `getHeader(?string $directory = null): void` — `partials/header.php` include করে।
-- `getFooter(?string $directory = null): void` — `partials/footer.php` include করে।
-- `getSidebar(?string $directory = null): void` — `partials/sidebar.php` include করে।
-- `getPartial(string $directory, string $name): void` — নির্দিষ্ট directory থেকে `partials/<name>.php` include করে।
-- `getComponent(string $directory, string $name): void` — নির্দিষ্ট directory থেকে `components/<name>.php` include করে।
-- `getContent(string $directory, string $name): void` — নির্দিষ্ট directory থেকে `content/<name>.php` include করে।
+- `tistaPartial(string $type, string $name, ?string $directory = null): void` — `$type` must be `partials`, `components`, or `content`; `$name` is the filename without `.php`. When supplied, `$directory` is a template folder relative to `public/`.
+- `getHeader(?string $directory = null): void` — includes `partials/header.php`.
+- `getFooter(?string $directory = null): void` — includes `partials/footer.php`.
+- `getSidebar(?string $directory = null): void` — includes `partials/sidebar.php`.
+- `getPartial(string $directory, string $name): void` — includes `partials/<name>.php` from the specified directory.
+- `getComponent(string $directory, string $name): void` — includes `components/<name>.php` from the specified directory.
+- `getContent(string $directory, string $name): void` — includes `content/<name>.php` from the specified directory.
 
-উদাহরণ:
+Examples:
 
 ```php
 getHeader('partials');                          // public/partials/header.php
 getComponent('about/components', 'alert');      // public/about/components/alert.php
-getContent('about/content', 'article');          // public/about/content/article.php
+getContent('about/content', 'article');         // public/about/content/article.php
 ```
 
-Directory/name validation ও public-root containment check path traversal ঠেকায়।
+Directory/name validation and public-root containment checks prevent path traversal.
 
-### Database function helper
+### Database function helpers
 
-`$where` সাধারণত `['column' => value]` আকারের associative array; একাধিক entry `AND` equality হিসেবে যুক্ত হয়। `null`, OR, range বা join condition এই format দিয়ে প্রকাশ করা যায় না—সেগুলোর জন্য Query Builder ব্যবহার করুন।
+`$where` is generally an associative array such as `['column' => value]`; multiple entries are joined as `AND` equality conditions. This format cannot express `null`, OR, ranges, or joins; use the Query Builder for those.
 
-- `tistaDatabase(): TistaPHP\Database\Database` — lazy database manager ফেরত দেয়; সাধারণত internal/bootstrap helper।
-- `tistaIdentifier(string $identifier): string` — simple SQL identifier validate ও quote করে; low-level helper, সাধারণত সরাসরি call করবেন না।
-- `insert(string $table, array $data): int|string` — row insert; empty data reject। `lastInsertId()` ফেরত দেয়।
-- `update(string $table, array $data, array $where): int` — matching row update করে, affected row count দেয়। Empty data বা empty `$where` reject।
-- `tistaWhere(array $where): array` — low-level helper; `[SQL condition, positional bindings]` ফেরত দেয়।
-- `delete(string $table, int|string|array $where): int` — scalar দিলে `id` দিয়ে delete; array দিলে equality conditions; empty array reject।
-- `getRow(string $table, array $where, array $options = []): ?array` — প্রথম matching associative row অথবা `null`; সবসময় `LIMIT 1`। Empty `$where` হলে প্রথম row ফেরত আসতে পারে। `$options['orderBy']`-এ `column`, `column ASC` বা `column DESC` দিন।
-- `getAll(string $table, array $where = [], array $options = []): array` — matching associative rows; empty where মানে সব row। `orderBy` একই format-এ, `limit` non-negative integer।
-- `getValue(string $table, string $column, array $where): mixed` — প্রথম matching row-এর column value; row/column না পেলে `null`।
-- `countRows(string $table, array $where = []): int` — matching row count; empty where মানে table-এর সব row।
-- `exists(string $table, array $where): bool` — matching row আছে কি না; empty `$where` দিলে table-এ কোনো row আছে কি না পরীক্ষা করে।
-- `dbquery(string $sql, array $params = []): PDOStatement` — prepared SQL execute করে statement দেয়। Positional `?` placeholder-এর জন্য ordered list, অথবা named `:name` placeholder-এর জন্য associative bindings দিন; named key-তে colon optional।
-- `dbtransaction(callable $callback): mixed` — transaction চালায়; callback-এ PDO connection argument যায়; callback exception হলে rollback করে exception আবার ছুড়ে দেয়।
+- `tistaDatabase(): TistaPHP\Database\Database` — returns the lazy database manager; usually an internal/bootstrap helper.
+- `tistaIdentifier(string $identifier): string` — validates and quotes a simple SQL identifier; a low-level helper that applications generally should not call directly.
+- `insert(string $table, array $data): int|string` — inserts a row; rejects empty data and returns `lastInsertId()`.
+- `update(string $table, array $data, array $where): int` — updates matching rows and returns the affected row count. Rejects empty data or an empty `$where`.
+- `tistaWhere(array $where): array` — low-level helper that returns `[SQL condition, positional bindings]`.
+- `delete(string $table, int|string|array $where): int` — a scalar deletes by `id`; an array uses equality conditions. Rejects an empty array.
+- `getRow(string $table, array $where, array $options = []): ?array` — returns the first matching associative row or `null`; always applies `LIMIT 1`. An empty `$where` may return the first row. `$options['orderBy']` accepts `column`, `column ASC`, or `column DESC`.
+- `getAll(string $table, array $where = [], array $options = []): array` — returns matching associative rows; an empty `where` means all rows. `orderBy` uses the same format; `limit` must be a non-negative integer.
+- `getValue(string $table, string $column, array $where): mixed` — returns a column value from the first matching row; returns `null` if the row/column is missing.
+- `countRows(string $table, array $where = []): int` — counts matching rows; an empty `where` counts the whole table.
+- `exists(string $table, array $where): bool` — checks for a matching row; an empty `$where` checks whether the table has any rows.
+- `dbquery(string $sql, array $params = []): PDOStatement` — executes prepared SQL and returns the statement. Supply an ordered list for positional `?` placeholders or associative bindings for named `:name` placeholders; the colon in a named key is optional.
+- `dbtransaction(callable $callback): mixed` — runs a transaction and passes the PDO connection to the callback; rolls back and rethrows if the callback throws.
 
-উদাহরণ:
+Example:
 
 ```php
-$postId = insert('posts', ['name' => 'প্রথম পোস্ট']);
-update('posts', ['name' => 'সম্পাদিত পোস্ট'], ['id' => $postId]);
+$postId = insert('posts', ['name' => 'First post']);
+update('posts', ['name' => 'Updated post'], ['id' => $postId]);
 $post = getRow('posts', ['id' => $postId]);
 $posts = getAll('posts', [], ['orderBy' => 'id DESC', 'limit' => 10]);
 $count = countRows('posts');
 $rows = dbquery('SELECT id, name FROM posts WHERE id = ?', [$postId])->fetchAll();
-$named = dbquery('SELECT id FROM posts WHERE name = :name', ['name' => 'প্রথম পোস্ট'])->fetchAll();
+$named = dbquery('SELECT id FROM posts WHERE name = :name', ['name' => 'First post'])->fetchAll();
 ```
 
-`update()` ও `delete()`-এ empty condition নিষিদ্ধ—ভুল করে পুরো table পরিবর্তন ঠেকাতে। Query helper SQL value parameterize করে; table/column name strict identifier validation পায়। `dbquery()`-তে SQL string নিজেই trusted application code হতে হবে।
+Empty conditions are forbidden for `update()` and `delete()` to prevent accidentally changing an entire table. Query helpers parameterize SQL values and strictly validate table/column identifiers. The SQL string passed to `dbquery()` must be trusted application code.
 
-## Database facade ও Query Builder
+## Database facade and Query Builder
 
-Canonical bootstrap-এর পরে starter app-এ global `DB` alias পাওয়া যায়:
+The canonical bootstrap exposes a global `DB` alias in the starter application:
 
 ```php
 $posts = DB::table('posts')
@@ -375,31 +377,31 @@ $posts = DB::table('posts')
     ->get();
 ```
 
-`DB::table()` একটি mutable, chainable `TistaPHP\Database\QueryBuilder` ফেরত দেয়। Query values prepared statement-এ bind হয়; table/column identifier validate ও driver অনুযায়ী quote হয়।
+`DB::table()` returns a mutable, chainable `TistaPHP\Database\QueryBuilder`. Query values are bound to prepared statements; table/column identifiers are validated and quoted for the active driver.
 
 ### `DB` facade methods
 
-- `DB::table(string $table): QueryBuilder` — table-এর query builder; `users as u`-এর মতো table alias গ্রহণ করে, তবে aliased builder দিয়ে write করা যায় না।
-- `DB::connection(?string $name = null): PDO` — configured connection ফেরত দেয়; সাধারণত default connection।
-- `DB::beginTransaction(): bool`, `DB::commit(): bool`, `DB::rollBack(): bool` — manual PDO transaction control।
-- `DB::transaction(callable $callback): mixed` — callback-এ PDO দেয়, successful return value ফেরত দেয়, exception হলে rollback করে rethrow করে।
-- `DB::raw(string $sql, array $bindings = []): QueryExpression` — trusted SQL expression তৈরি করে। `$bindings` positional list; expression-এর value `?` দিয়ে bind করুন। SQL fragment-এ user input concatenate করবেন না।
-- `DB::setDatabase(Database $database): void` — facade initialize করার method; starter bootstrap নিজে call করে। External core-only install-এ নিজের bootstrap থেকে ব্যবহার করতে হয়।
+- `DB::table(string $table): QueryBuilder` — returns a query builder for a table. Accepts table aliases such as `users as u`, but writes through an aliased builder are not allowed.
+- `DB::connection(?string $name = null): PDO` — returns a configured connection, usually the default connection.
+- `DB::beginTransaction(): bool`, `DB::commit(): bool`, `DB::rollBack(): bool` — manual PDO transaction control.
+- `DB::transaction(callable $callback): mixed` — passes PDO to the callback, returns its successful result, and rolls back/rethrows on exception.
+- `DB::raw(string $sql, array $bindings = []): QueryExpression` — creates a trusted SQL expression. `$bindings` is a positional list; bind expression values with `?`. Do not concatenate user input into SQL fragments.
+- `DB::setDatabase(Database $database): void` — initializes the facade; the starter bootstrap calls it. A core-only installation must call it from its own bootstrap.
 
-### Query Builder: selection ও condition
+### Query Builder: selection and conditions
 
-- `select(string|QueryExpression ...$columns): self` — অন্তত একটি column লাগে; আগের selection replace করে। `id`, `users.id`, `*`, `name AS display_name` সমর্থিত।
-- `addSelect(string|QueryExpression ...$columns): self` — selection-এ column/expression যোগ করে।
-- `distinct(): self` — distinct result।
-- `where(string|callable $column, mixed $operator = null, mixed $value = null): self` — দুই argument-এ `where('active', 1)`; তিন argument-এ `where('age', '>=', 18)`। Supported operator: `=`, `!=`, `<>`, `<`, `<=`, `>`, `>=`, `LIKE`, `NOT LIKE`। `null` value equality হলে `IS NULL`/`IS NOT NULL` হয়।
-- `orWhere(string|callable $column, mixed $operator = null, mixed $value = null): self` — একই parameter/শর্ত, `OR` দিয়ে যুক্ত করে।
-- `where(callable $nested): self` / `orWhere(callable $nested): self` — callback-এ nested builder দিয়ে parenthesized condition group তৈরি করে।
-- `whereIn(string $column, array $values): self`, `whereNotIn(string $column, array $values): self` — list matching। Empty list `whereIn`-এ কোনো row match করে না; empty `whereNotIn` সব row match করতে পারে।
-- `whereNull(string $column): self`, `whereNotNull(string $column): self` — null check।
-- `whereBetween(string $column, mixed $min, mixed $max): self`, `whereNotBetween(string $column, mixed $min, mixed $max): self` — inclusive range / তার বিপরীত।
-- `whereDate(string $column, string $operator, mixed $value): self` — column-এর `DATE(...)` অংশ compare করে; operator `=`, `!=`, `<>`, `<`, `<=`, `>`, `>=`।
+- `select(string|QueryExpression ...$columns): self` — requires at least one column and replaces the previous selection. Supports `id`, `users.id`, `*`, and `name AS display_name`.
+- `addSelect(string|QueryExpression ...$columns): self` — adds columns/expressions to the selection.
+- `distinct(): self` — returns distinct results.
+- `where(string|callable $column, mixed $operator = null, mixed $value = null): self` — two arguments support `where('active', 1)`; three support `where('age', '>=', 18)`. Supported operators: `=`, `!=`, `<>`, `<`, `<=`, `>`, `>=`, `LIKE`, `NOT LIKE`. A `null` equality value becomes `IS NULL`/`IS NOT NULL`.
+- `orWhere(string|callable $column, mixed $operator = null, mixed $value = null): self` — accepts the same parameters/conditions and joins them with `OR`.
+- `where(callable $nested): self` / `orWhere(callable $nested): self` — creates a parenthesized condition group using a nested builder in the callback.
+- `whereIn(string $column, array $values): self`, `whereNotIn(string $column, array $values): self` — matches a list. An empty `whereIn` list matches no rows; an empty `whereNotIn` list may match every row.
+- `whereNull(string $column): self`, `whereNotNull(string $column): self` — null checks.
+- `whereBetween(string $column, mixed $min, mixed $max): self`, `whereNotBetween(string $column, mixed $min, mixed $max): self` — inclusive range and its inverse.
+- `whereDate(string $column, string $operator, mixed $value): self` — compares the `DATE(...)` portion of a column; operators: `=`, `!=`, `<>`, `<`, `<=`, `>`, `>=`.
 
-Nested condition উদাহরণ:
+Nested condition example:
 
 ```php
 $users = DB::table('users')
@@ -411,49 +413,49 @@ $users = DB::table('users')
     ->get();
 ```
 
-### Query Builder: join, grouping ও sorting
+### Query Builder: joins, grouping, and sorting
 
-- `join(string $table, string $first, string $operator, string $second): self` — INNER JOIN।
-- `leftJoin(string $table, string $first, string $operator, string $second): self` — LEFT JOIN।
-- `rightJoin(string $table, string $first, string $operator, string $second): self` — RIGHT JOIN।
-- `crossJoin(string $table): self` — CROSS JOIN।
-- Join operator: `=`, `!=`, `<>`, `<`, `<=`, `>`, `>=`।
-- `orderBy(string $column, string $direction = 'ASC'): self` — direction কেবল `ASC` বা `DESC`।
-- `latest(string $column = 'created_at'): self`, `oldest(string $column = 'created_at'): self` — যথাক্রমে DESC/ASC order।
-- `groupBy(string ...$columns): self` — এক বা একাধিক group column।
-- `having(string $column, string $operator, mixed $value): self`, `orHaving(string $column, string $operator, mixed $value): self` — aggregate/group condition; operator `=`, `!=`, `<>`, `<`, `<=`, `>`, `>=`, `LIKE`।
-- `limit(int $limit): self`, `offset(int $offset): self` — non-negative row limit/offset।
-- `take(int $limit): self`, `skip(int $offset): self` — `limit()`/`offset()`-এর alias।
+- `join(string $table, string $first, string $operator, string $second): self` — INNER JOIN.
+- `leftJoin(string $table, string $first, string $operator, string $second): self` — LEFT JOIN.
+- `rightJoin(string $table, string $first, string $operator, string $second): self` — RIGHT JOIN.
+- `crossJoin(string $table): self` — CROSS JOIN.
+- Join operators: `=`, `!=`, `<>`, `<`, `<=`, `>`, `>=`.
+- `orderBy(string $column, string $direction = 'ASC'): self` — direction must be `ASC` or `DESC`.
+- `latest(string $column = 'created_at'): self`, `oldest(string $column = 'created_at'): self` — sort DESC/ASC, respectively.
+- `groupBy(string ...$columns): self` — group by one or more columns.
+- `having(string $column, string $operator, mixed $value): self`, `orHaving(string $column, string $operator, mixed $value): self` — aggregate/group conditions; operators: `=`, `!=`, `<>`, `<`, `<=`, `>`, `>=`, `LIKE`.
+- `limit(int $limit): self`, `offset(int $offset): self` — non-negative row limit/offset.
+- `take(int $limit): self`, `skip(int $offset): self` — aliases for `limit()`/`offset()`.
 
-### Query Builder: read ও aggregate
+### Query Builder: reads and aggregates
 
-- `get(): array` — সব matching associative row।
-- `first(): ?array` — প্রথম row অথবা `null`।
-- `find(int|string $id): ?array` — `id` column-এ match করে প্রথম row।
-- `value(string $column): mixed` — প্রথম matching row-এর একটি column।
-- `pluck(string $column, ?string $key = null): array` — শুধু value list; `$key` দিলে `key => value` map।
-- `count(string $column = '*'): int` — COUNT।
-- `min(string $column): mixed`, `max(string $column): mixed` — MIN/MAX।
-- `sum(string $column): int|float|null`, `avg(string $column): int|float|null` — SUM/AVG।
-- `exists(): bool`, `doesntExist(): bool` — matching result আছে/নেই।
+- `get(): array` — all matching associative rows.
+- `first(): ?array` — the first row or `null`.
+- `find(int|string $id): ?array` — finds the first row matching the `id` column.
+- `value(string $column): mixed` — one column from the first matching row.
+- `pluck(string $column, ?string $key = null): array` — returns only a value list; when `$key` is supplied, returns a `key => value` map.
+- `count(string $column = '*'): int` — COUNT.
+- `min(string $column): mixed`, `max(string $column): mixed` — MIN/MAX.
+- `sum(string $column): int|float|null`, `avg(string $column): int|float|null` — SUM/AVG.
+- `exists(): bool`, `doesntExist(): bool` — whether matching results do/do not exist.
 
-### Query Builder: write
+### Query Builder: writes
 
-- `insert(array $data): int|string` — একটি row insert করে last insert ID ফেরত দেয়।
-- `insertGetId(array $data): int|string` — insert-এর একই আচরণ ও ID return।
-- `update(array $data, bool $allowAllRows = false): int` — update এবং affected row count। Condition না থাকলে default-এ reject; পুরো table update করতে ইচ্ছাকৃতভাবে `allowAllRows: true` দিতে হয়।
-- `delete(bool $allowAllRows = false): int` — একই safety rule-সহ delete।
-- `increment(string $column, int|float $amount = 1): int`, `decrement(string $column, int|float $amount = 1): int` — condition-সহ numeric update; condition না থাকলে reject।
+- `insert(array $data): int|string` — inserts one row and returns its last insert ID.
+- `insertGetId(array $data): int|string` — same insert behavior and ID return.
+- `update(array $data, bool $allowAllRows = false): int` — updates rows and returns the affected row count. Rejects a missing condition by default; deliberately pass `allowAllRows: true` to update the whole table.
+- `delete(bool $allowAllRows = false): int` — deletes rows with the same safety rule.
+- `increment(string $column, int|float $amount = 1): int`, `decrement(string $column, int|float $amount = 1): int` — numeric updates with a condition; reject a missing condition.
 
-Write উদাহরণ:
+Write examples:
 
 ```php
-DB::table('posts')->where('id', $postId)->update(['name' => 'নতুন নাম']);
+DB::table('posts')->where('id', $postId)->update(['name' => 'Updated']);
 DB::table('posts')->where('id', $postId)->increment('views');
 DB::table('posts')->where('id', $postId)->delete();
 ```
 
-সাধারণ application-এ `allowAllRows: true` এড়িয়ে চলুন। Raw expression কেবল স্থির trusted SQL-এর জন্য; dynamic values binding দিয়ে দিন:
+Avoid `allowAllRows: true` in ordinary application code. Use raw expressions only for fixed, trusted SQL; bind dynamic values:
 
 ```php
 $rows = DB::table('posts')
@@ -465,17 +467,17 @@ $rows = DB::table('posts')
     ->get();
 ```
 
-## Migration ও Schema API
+## Migrations and Schema API
 
-বর্তমান migration directory-তে users এবং posts-এর example migration আছে। `php artisan migrate` pending migration চালায় এবং `tista_migrations` history table নিজে তৈরি করে। `migrate:status` কেবল অবস্থা দেখায়; `migrate:rollback` সর্বশেষ applied batch rollback করে। Database DDL সব driver-এ transactional নাও হতে পারে।
+The current migrations directory contains example migrations for users and posts. `php artisan migrate` runs pending migrations and creates the `tista_migrations` history table. `migrate:status` only reports status; `migrate:rollback` rolls back the most recently applied batch. Database DDL is not transactional on every driver.
 
-নতুন migration তৈরি করুন:
+Create a migration:
 
 ```bash
 php artisan create:migration create_comments_table
 ```
 
-Scaffold timestamped filename ও Laravel-style anonymous migration class তৈরি করে। নতুন format-এ `up(): void` এবং `down(): void` কোনো argument নেয় না; runner connection bind করে এবং `$this->schema` দেয়:
+The scaffold creates a timestamped filename and a Laravel-style anonymous migration class. In the new format, `up(): void` and `down(): void` take no arguments; the runner binds the connection and provides `$this->schema`:
 
 ```php
 <?php
@@ -500,36 +502,36 @@ return new class extends Migration {
 };
 ```
 
-Compatibility-এর জন্য runner পুরোনো migration object-ও চালাতে পারে: `Migration` subclass-এর parameter-সহ `up()`/`down()`-এ `Schema` দেয়, আর legacy non-`Migration` object-এ PDO দেয়। নতুন migration-এ উপরের parameterless `Migration` pattern ব্যবহার করুন।
+For compatibility, the runner can also execute older migration objects: it passes `Schema` to parameterized `up()`/`down()` methods on `Migration` subclasses, and PDO to legacy non-`Migration` objects. Use the parameterless `Migration` pattern above for new migrations.
 
-### Schema ও Blueprint methods
+### Schema and Blueprint methods
 
-- `$schema->create(string $table, callable $definition): void` — callback-এ `Blueprint` দিয়ে column define করে table তৈরি করে।
-- `$schema->drop(string $table): void` — table drop করে।
-- `$schema->dropIfExists(string $table): void` — table থাকলে drop করে।
-- `$table->id(string $name = 'id'): self` — auto-increment primary key; এক table-এ একটিই।
-- `$table->string(string $name, int $length = 255): ColumnDefinition` — VARCHAR; length `1..65535`।
+- `$schema->create(string $table, callable $definition): void` — creates a table with columns defined through a `Blueprint` callback.
+- `$schema->drop(string $table): void` — drops a table.
+- `$schema->dropIfExists(string $table): void` — drops a table if it exists.
+- `$table->id(string $name = 'id'): self` — auto-increment primary key; only one per table.
+- `$table->string(string $name, int $length = 255): ColumnDefinition` — VARCHAR; length `1..65535`.
 - `$table->text(string $name): ColumnDefinition`
 - `$table->integer(string $name): ColumnDefinition`
 - `$table->bigInteger(string $name): ColumnDefinition`
 - `$table->boolean(string $name): ColumnDefinition`
 - `$table->timestamp(string $name): ColumnDefinition`
-- `$table->timestamps(): self` — nullable `created_at` ও `updated_at` timestamp যোগ করে।
-- `$column->nullable(): self` — NULL অনুমোদন।
-- `$column->unique(): self` — unique constraint।
-- `$column->default(string|int|float|bool|null $value): self` — scalar default।
+- `$table->timestamps(): self` — adds nullable `created_at` and `updated_at` timestamps.
+- `$column->nullable(): self` — allows NULL.
+- `$column->unique(): self` — adds a unique constraint.
+- `$column->default(string|int|float|bool|null $value): self` — sets a scalar default.
 
-এই schema API MySQL এবং SQLite-এর জন্য driver-specific type তৈরি করে। Table/column name simple identifier হতে হবে। Foreign key, composite index, alter-table বা automatic timestamp update-এর helper নেই; প্রয়োজনে নিজস্ব migration-এ PDO SQL লিখুন, এবং SQL/value নিরাপত্তা নিজে বজায় রাখুন।
+This schema API generates driver-specific types for MySQL and SQLite. Table/column names must be simple identifiers. There are no helpers for foreign keys, composite indexes, alter-table, or automatic timestamp updates. If you need them, write PDO SQL in your migration and maintain SQL/value safety yourself.
 
-## Seeder
+## Seeders
 
-Seeder scaffold:
+Scaffold a seeder:
 
 ```bash
 php artisan create:seeder CommentSeeder
 ```
 
-`TistaPHP\Database\Seeder` extend করে `run(): void` implement করুন। CLI PDO connection constructor-এ inject করে; subclass-এ `$this->pdo` পাওয়া যায়। Raw SQL হলে prepared statement ব্যবহার করুন:
+Extend `TistaPHP\Database\Seeder` and implement `run(): void`. The CLI injects the PDO connection into the constructor; subclasses can access `$this->pdo`. Use prepared statements for raw SQL:
 
 ```php
 public function run(): void
@@ -539,29 +541,29 @@ public function run(): void
 }
 ```
 
-Base `Seeder`-এর protected method:
+Protected methods on the base `Seeder`:
 
-- `call(string $seederClass): void` — অন্য `Seeder` subclass instantiate করে run করে।
-- `createUser(array $user): void` — `name`, `username`, `email`, `password`, optional `role` নিয়ে `users` table-এ user যোগ করে। Username/email validate ও duplicate check করে; password কমপক্ষে 12 character হতে হবে এবং database-এ password hash হয়। Duplicate হলে exception হয়, silently skip করে না।
+- `call(string $seederClass): void` — instantiates and runs another `Seeder` subclass.
+- `createUser(array $user): void` — adds a user to `users` using `name`, `username`, `email`, `password`, and optional `role`. It validates and checks username/email uniqueness, requires a password of at least 12 characters, and stores a password hash. Duplicates throw an exception; they are not silently skipped.
 
-`php artisan db:seed` default `DatabaseSeeder` চালায়; `php artisan db:seed UserSeeder` শুধু named seeder চালায়। Bundled `UserSeeder` ও `DatabaseSeeder`-এ sample user তৈরির code commented/disabled—ডিফল্ট seed command কোনো sample account বানায় না। Real credential source control-এ রাখবেন না।
+`php artisan db:seed` runs the default `DatabaseSeeder`; `php artisan db:seed UserSeeder` runs only the named seeder. Bundled `UserSeeder` and `DatabaseSeeder` have sample-user creation code commented out/disabled, so the default seed command does not create a sample account. Never put real credentials in source control.
 
 ## Authentication API
 
-`config/auth.php` দিয়ে user table এবং logical column mapping নির্ধারিত হয়। Default table `users`; default logical mapping `id`, `name`, `username`, `password`, `email`, `role`, `status`। Login-এ `status` value `1` হতে হয়। Rate limit default 60 সেকেন্ডে সর্বোচ্চ 5 attempt; configuration `rate_limit.attempts` ও `rate_limit.window_seconds`।
+`config/auth.php` defines the user table and logical column mapping. The default table is `users`; default logical fields are `id`, `name`, `username`, `password`, `email`, `role`, and `status`. The `status` value must be `1` for login. The default rate limit is 5 attempts per 60 seconds; configure it with `rate_limit.attempts` and `rate_limit.window_seconds`.
 
 Global helpers:
 
-- `tistaAuth(): TistaPHP\Auth\Auth` — lazy auth manager; সাধারণত নিচের wrapper-গুলোই ব্যবহার করুন।
-- `authUser(): ?array` — current active user row; password/hash ও পরিচিত secret/token field বাদ দিয়ে ফেরত দেয়।
-- `has_login(): bool` — active user session আছে কি না।
-- `attempt(string $username, string $password): bool` — username/password যাচাই; success হলে session ID regenerate করে। Session active থাকতে হবে।
-- `logout(): void` — auth session key মুছে session ID regenerate করে।
-- `has_role(string $role): bool` — current user-এর role মেলে কি না।
-- `authId(): int|string|null` — logged-in user ID।
-- `authRole(): ?string` — logged-in user role।
+- `tistaAuth(): TistaPHP\Auth\Auth` — lazy auth manager; usually use the wrappers below.
+- `authUser(): ?array` — current active user row, excluding the password/hash and known secret/token fields.
+- `has_login(): bool` — whether an active user session exists.
+- `attempt(string $username, string $password): bool` — verifies username/password; regenerates the session ID on success. Requires an active session.
+- `logout(): void` — removes the auth session key and regenerates the session ID.
+- `has_role(string $role): bool` — checks whether the current user's role matches.
+- `authId(): int|string|null` — the logged-in user ID.
+- `authRole(): ?string` — the logged-in user's role.
 
-Bootstrap নিজে PHP session শুরু ও cookie `HttpOnly`, `SameSite=Lax`, strict mode এবং HTTPS অনুযায়ী `Secure` করে। Login helper থাকা মানেই কোনো page/action স্বয়ংক্রিয়ভাবে protected নয়—প্রতিটি protected action-এ server-side `has_login()`/`has_role()` check এবং state-changing request-এ CSRF check করুন।
+The bootstrap starts the PHP session and configures cookies with `HttpOnly`, `SameSite=Lax`, strict mode, and `Secure` according to HTTPS. Having login helpers does not automatically protect a page/action. Check `has_login()`/`has_role()` server-side on each protected action and check CSRF on state-changing requests.
 
 ```php
 if (!has_login()) {
@@ -574,63 +576,63 @@ if (!has_role('admin')) {
 }
 ```
 
-Admin Panel-এর জন্য `tista-php/framework-admin` আলাদা package/installer প্রয়োজন। এই package ও installer contract বর্তমানে available নয়; `install:admin` ব্যবহারযোগ্য installation সম্পন্ন করে না এবং dependency/project file বদলায় না।
+The Admin Panel requires a separate `tista-php/framework-admin` package/installer. That package and installer contract are currently unavailable; `install:admin` does not complete an installation or change dependencies/project files.
 
 ## Artisan CLI
 
-`php artisan` বা `php artisan --help`-এ command list পাওয়া যায়।
+Run `php artisan` or `php artisan --help` to see the command list.
 
-| Command | ব্যবহার |
+| Command | Description |
 | --- | --- |
-| `serve` | `127.0.0.1:8000`-এ PHP development server চালায়; argument নেয় না, production-এ নয়। |
-| `create:page <path> [--layout] [--static]` | `public/<path>/index.php` scaffold। একটিমাত্র path; `--layout` ও `--static` একসঙ্গে দেওয়া যায়। |
-| `create:controller <name> [--resource]` | `app/Controllers/`-এ `...Controller` class। `--resource` দিলে `index/create/store/show/edit/update/destroy` method stub। Route register করে না। |
-| `create:model <name>` | `app/Models/`-এ plain class; ORM যোগ করে না। |
-| `create:migration <snake_case_name>` | `database/migrations/`-এ timestamped migration scaffold; execute করে না। |
-| `create:seeder <NameSeeder>` | `database/seeders/`-এ seeder scaffold; run করে না। |
-| `migrate` | সব pending migration চালায় ও batch history রাখে। |
-| `migrate:status` | Applied/Pending migration দেখায়; schema বদলায় না। |
-| `migrate:rollback` | সর্বশেষ applied batch-এর migration reverse করে। |
-| `db:seed [NameSeeder]` | নির্দিষ্ট seeder বা default `DatabaseSeeder` চালায়। |
-| `optimize:clear` | `storage/cache/`-এর সরাসরি framework cache file মুছে; nested directory বা `.gitkeep` মুছে না। |
+| `serve` | Starts the PHP development server at `127.0.0.1:8000`; accepts no arguments and is not for production. |
+| `create:page <path> [--layout] [--static]` | Scaffolds `public/<path>/index.php`. Accepts one path; `--layout` and `--static` may be combined. |
+| `create:controller <name> [--resource]` | Scaffolds an `...Controller` class in `app/Controllers/`. `--resource` adds `index/create/store/show/edit/update/destroy` method stubs. Does not register routes. |
+| `create:model <name>` | Scaffolds a plain class in `app/Models/`; does not add an ORM. |
+| `create:migration <snake_case_name>` | Scaffolds a timestamped migration in `database/migrations/`; does not execute it. |
+| `create:seeder <NameSeeder>` | Scaffolds a seeder in `database/seeders/`; does not run it. |
+| `migrate` | Runs all pending migrations and records the batch history. |
+| `migrate:status` | Shows Applied/Pending status; does not change the schema. |
+| `migrate:rollback` | Reverses the most recently applied migration batch. |
+| `db:seed [NameSeeder]` | Runs the named seeder or the default `DatabaseSeeder`. |
+| `optimize:clear` | Removes direct framework cache files in `storage/cache/`; does not remove nested directories or `.gitkeep`. |
 
-Help ও scaffold command framework dependency ছাড়া চালানো যায়; database command-এর জন্য `composer install` ও valid database configuration লাগবে। Scaffold existing file overwrite করে না এবং path traversal reject করে।
+Help and scaffolding commands work without the framework dependency; database commands require `composer install` and valid database configuration. Scaffolding does not overwrite existing files and rejects path traversal.
 
 ## Optional core class API
 
-Global helper ছাড়াও Composer package-এ কয়েকটি lightweight class আছে:
+In addition to global helpers, the Composer package provides a few lightweight classes:
 
-- `new TistaPHP\Application(array $config = [])` — config data দিয়ে ছোট configuration container তৈরি করে।
-- `$app->config(string $key, mixed $default = null): mixed` — dot notation key পড়ে।
-- `$app->withConfig(array $config): self` — nested config recursive merge করে একই object ফেরত দেয়।
-- `$request->method(): string`, `$request->path(): string` — request method/path; `$request` হলো `new TistaPHP\Http\Request()`।
-- `$request->input(string $key, mixed $default = null): mixed` — global `input()` wrapper।
-- `$response->status(int $status): never` — HTTP status set করে execution শেষ করে।
-- `$response->json(mixed $data, int $status = 200): never` — JSON response header/status/body পাঠিয়ে execution শেষ করে; JSON encode error exception হিসেবে ওঠে. `$response` হলো `new TistaPHP\Http\Response()`।
+- `new TistaPHP\Application(array $config = [])` — creates a small configuration container from config data.
+- `$app->config(string $key, mixed $default = null): mixed` — reads a dot-notation key.
+- `$app->withConfig(array $config): self` — recursively merges nested config and returns the same object.
+- `$request->method(): string`, `$request->path(): string` — request method/path; `$request` is `new TistaPHP\Http\Request()`.
+- `$request->input(string $key, mixed $default = null): mixed` — equivalent to the global `input()` wrapper.
+- `$response->status(int $status): never` — sets the HTTP status and ends execution.
+- `$response->json(mixed $data, int $status = 200): never` — sends a JSON response header/status/body and ends execution; JSON encoding errors throw exceptions. `$response` is `new TistaPHP\Http\Response()`.
 
-এই class-গুলো automatic dependency injection বা controller routing-এর অংশ নয়; দরকার হলে নিজে instantiate করুন। Bootstrap `TistaPHP\Support\ErrorHandler` স্বয়ংক্রিয়ভাবে register করে: PHP warning exception হয়, error log-এ যায়; `APP_DEBUG=true` হলে development error message দেখায়, production mode-এ details লুকায়।
+These classes are not part of automatic dependency injection or controller routing; instantiate them when needed. The bootstrap automatically registers `TistaPHP\Support\ErrorHandler`: PHP warnings become exceptions and are written to the error log; when `APP_DEBUG=true`, development error details may be shown, while production hides them.
 
-## Security ও production
+## Security and production
 
-- Database value সবসময় bind করুন। Query Builder identifier validate করে; helper CRUD-ও simple identifier নেয়।
-- `DB::raw()` ও `dbquery()`-এর SQL text trusted source থেকে লিখুন; user input SQL string-এ concatenate করবেন না।
-- HTML output-এ `e()` ব্যবহার করুন। `e()` JavaScript/CSS context বা SQL-এর জন্য নয়।
-- State-changing form-এ `csrfField()` দিন এবং handler-এ `verifyCsrf()`-এর ফল check করুন।
-- Query Builder-এর unrestricted `update()`/`delete()` default-এ blocked। Explicit `allowAllRows: true` কেবল intentional whole-table operation-এ দিন।
-- Production-এ `APP_DEBUG=false`; `.env` ও `vendor/` web থেকে inaccessible এবং document root `public/` রাখুন।
-- Authentication middleware নেই; authorization প্রতিটি protected action-এ নিজে check করুন।
+- Always bind database values. The Query Builder validates identifiers; helper CRUD functions also accept only simple identifiers.
+- Write `DB::raw()` and `dbquery()` SQL from trusted sources; never concatenate user input into SQL strings.
+- Use `e()` for HTML output. `e()` is not for JavaScript/CSS contexts or SQL.
+- Include `csrfField()` in state-changing forms and check the result of `verifyCsrf()` in the handler.
+- Unrestricted Query Builder `update()`/`delete()` operations are blocked by default. Pass `allowAllRows: true` only for an intentional whole-table operation.
+- In production, set `APP_DEBUG=false`; keep `.env` and `vendor/` inaccessible from the web and use `public/` as the document root.
+- There is no authentication middleware; check authorization on every protected action.
 
 ## Tests
 
-SQLite integration suite চালান:
+Run the SQLite integration suite:
 
 ```bash
 composer test
 ```
 
-Suite database helper, Query Builder, auth, routing/partial, CLI scaffolding এবং migration lifecycle cover করে। MySQL/MariaDB ও production web-server configuration deployment environment-এ আলাদাভাবে যাচাই করুন।
+The suite covers database helpers, Query Builder, auth, routing/partials, CLI scaffolding, and the migration lifecycle. Verify MySQL/MariaDB and production web-server configuration separately in the deployment environment.
 
-## Package ও project link
+## Package and project links
 
 - Framework core: [`tista-php/framework-core` on Packagist](https://packagist.org/packages/tista-php/framework-core)
 - Core source: [`Dayal574/framework-core` on GitHub](https://github.com/Dayal574/framework-core)
