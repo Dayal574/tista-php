@@ -62,24 +62,25 @@ require_once dirname(__DIR__, 2) . '/Bootstrap/bootstrap.php';
                     <span>01</span>
                     <h2>Installation</h2>
                 </div>
-                <p class="lead">Tista PHP lightweight PHP project starter-kit। Framework core package <code>tista-php/framework-core</code> v0.1.0 Packagist-এ পাওয়া যায়; complete starter project এখনো GitHub repository থেকে install করুন।</p>
+                <p class="lead">Tista PHP lightweight PHP project starter-kit। Framework core package <code>tista-php/framework-core</code> v0.1.0 Packagist-এ পাওয়া যায়। Complete starter package-এর নাম <code>dayal/tistaphp</code>; Packagist-এ submit ও stable release প্রকাশের পর এটি Composer দিয়ে install করা যাবে।</p>
 
-                <h3>Public Composer installation</h3>
-                <p>Complete starter project package publish হলে নিচের command দিয়ে নতুন project তৈরি হবে:</p>
+                <h3>Packagist থেকে starter install</h3>
+                <p>Repository Packagist-এ submit করে stable Git tag প্রকাশের পর:</p>
                 <div class="code-block">
                     <div class="code-block-bar"><span>Terminal</span><button type="button" data-copy>Copy</button></div>
-<pre><code>composer create-project tista-php/framework my-project
-cd my-project
+<pre><code>composer create-project dayal/tistaphp my-app
+cd my-app
+composer install
 php artisan serve</code></pre>
                 </div>
-                <p class="doc-note"><strong>বর্তমান অবস্থা:</strong> Framework core package Packagist-এ প্রকাশিত; তবে complete starter project package <code>tista-php/framework</code> এখনো প্রকাশিত হয়নি। তাই উপরের <code>composer create-project</code> command এখনো কাজ করবে না।</p>
+                <p class="doc-note"><strong>মনে রাখুন:</strong> <code>composer create-project</code> নিজেই প্রথমবার dependency install করে; পরের <code>composer install</code> সাধারণত no-op। Database চালাতে আগে <code>.env</code> configure করে <code>php artisan migrate</code> দিন।</p>
 
-                <h3>GitHub repository থেকে Composer দিয়ে install</h3>
-                <p>Complete starter project-টি GitHub VCS repository থেকে তৈরি করুন:</p>
+                <h3>Packagist submit-এর আগে GitHub থেকে Composer install</h3>
+                <p>Packagist package sync হওয়ার আগেও public GitHub VCS repository থেকে project তৈরি করা যায়:</p>
                 <div class="code-block">
                     <div class="code-block-bar"><span>Terminal</span><button type="button" data-copy>Copy</button></div>
-<pre><code>composer create-project --repository='{"type":"vcs","url":"https://github.com/Dayal574/tista-php"}' --stability=dev tista-php/framework my-project dev-main
-cd my-project
+<pre><code>composer create-project --repository='{"type":"vcs","url":"https://github.com/Dayal574/tista-php"}' --stability=dev dayal/tistaphp my-app dev-main
+cd my-app
 Copy-Item .env.example .env
 # .env-এ database configure করুন; MySQL হলে database আগে তৈরি করুন।
 php artisan migrate
@@ -104,7 +105,7 @@ php artisan serve</code></pre>
                 <h3>অন্য Composer project-এ core install</h3>
                 <p>Core API সরাসরি অন্য PHP project-এ ব্যবহার করতে চালান:</p>
                 <pre><code>composer require tista-php/framework-core</code></pre>
-                <p>Packagist-এ stable <code>v0.1.0</code> release আছে। Complete starter project package <code>tista-php/framework</code> এখনো Packagist-এ publish হয়নি।</p>
+                <p>Packagist-এ core-এর stable <code>v0.1.0</code> release আছে। Core package একা complete starter application নয়।</p>
             </section>
 
             <section id="requirements" class="doc-section">

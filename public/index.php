@@ -142,13 +142,14 @@ $users = <span class="code-class">DB</span>::<span class="code-method">table</sp
         <div class="installation-copy">
             <span class="section-kicker">মাত্র এক কমান্ডে শুরু</span>
             <h2>আপনার PHP project তৈরি করুন</h2>
-            <p>Packagist release-এর আগেই GitHub VCS repository থেকে Composer দিয়ে project bootstrap করুন।</p>
+            <p>Packagist-এ stable release প্রকাশের পর Composer দিয়ে starter project তৈরি করুন।</p>
         </div>
         <div class="install-terminal">
             <div class="terminal-toolbar"><span></span><span></span><span></span><b>Terminal</b></div>
             <div class="terminal-body">
-                <div><span>$</span> composer create-project --repository='{"type":"vcs","url":"https://github.com/Dayal574/tista-php"}' --stability=dev tista-php/framework my-project dev-main</div>
-                <div><span>$</span> cd my-project</div>
+                <div><span>$</span> composer create-project dayal/tistaphp my-app</div>
+                <div><span>$</span> cd my-app</div>
+                <div><span>$</span> composer install</div>
                 <div><span>$</span> php artisan serve</div>
                 <small>Running at http://127.0.0.1:8000</small>
             </div>

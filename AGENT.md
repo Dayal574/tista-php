@@ -55,7 +55,7 @@ Work incrementally. Do not attempt a huge, unreviewable one-shot implementation.
 
 Implement the minimal runnable project skeleton:
 
-- Root `composer.json` with PHP `^8.4`, application PSR-4 mapping, and a local path dependency on `tista-php/framework-core`.
+- Root `composer.json` with PHP `^8.4`, the starter package name `dayal/tistaphp`, application PSR-4 mapping, and a Packagist dependency on `tista-php/framework-core`.
 - Framework core package `tista-php/framework-core` is published on Packagist and installed by Composer at `vendor/tista-php/framework-core`; its source is maintained in the separate `Dayal574/framework-core` repository.
 - `Bootstrap/bootstrap.php` at the application root, plus `app/`, `config/`, `database/`, `public/`, and `storage/`.
 - A bootstrap process that loads Composer autoloading, configuration, and global helper functions.
