@@ -1,0 +1,12 @@
+/.env
+/vendor/
+/storage/cache/*
+!/storage/cache/.gitkeep
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/sessions/*
+!/storage/sessions/.gitkeep
+/storage/modules/*.json
+!/storage/modules/.gitkeep
+*.log
+.phpunit.result.cache

@@ -1,0 +1,19 @@
+{
+  "name": "tista-php/framework-core",
+  "description": "Core runtime for the Tista PHP framework",
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": "^8.4"
+  },
+  "autoload": {
+    "psr-4": {
+      "TistaPHP\\": "./"
+    },
+    "files": [
+      "Support/helpers.php",
+      "Database/helpers.php",
+      "Support/auth_helpers.php"
+    ]
+  }
+}

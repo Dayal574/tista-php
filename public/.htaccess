@@ -1,0 +1,16 @@
+Options -Indexes
+DirectoryIndex index.php
+
+RewriteEngine On
+
+RewriteCond %{THE_REQUEST} \s/+[^\s?]*\.php(?:[?\s]) [NC]
+RewriteRule ^ - [F,L]
+
+RewriteRule (^|/)(partials|components|content)(/|$) - [F,L,NC]
+RewriteRule (^|/)\. - [F,L]
+
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+RewriteRule ^$ index.php [L]
+RewriteRule ^(.+?)/?$ $1/index.php [L,QSA]

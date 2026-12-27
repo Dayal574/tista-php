@@ -55,14 +55,15 @@ Work incrementally. Do not attempt a huge, unreviewable one-shot implementation.
 
 Implement the minimal runnable project skeleton:
 
-- `composer.json` with PHP `^8.4` and PSR-4 mapping for application code.
-- `app/`, `config/`, `core/`, `database/`, `public/`, and `storage/` directories according to the specification.
+- Root `composer.json` with PHP `^8.4`, application PSR-4 mapping, and a local path dependency on `tista-php/framework-core`.
+- Framework core package source under `core/`, installed by Composer at `vendor/tista-php/framework-core`.
+- `Bootstrap/bootstrap.php` at the application root, plus `app/`, `config/`, `database/`, `public/`, and `storage/`.
 - A bootstrap process that loads Composer autoloading, configuration, and global helper functions.
 - A root `artisan` CLI entry point.
 - A safe example configuration and `.env.example`.
 - A `.gitignore` that excludes secrets, runtime logs, sessions, cache, and installed dependencies where appropriate.
 
-The actual web document root must be `public/`. Never expose `app/`, `config/`, `core/`, `database/`, `storage/`, `.env`, or `vendor/` through the web server.
+The actual web document root must be `public/`. Never expose `app/`, `Bootstrap/`, `config/`, `core/`, `database/`, `storage/`, `.env`, or `vendor/` through the web server.
 
 ### Phase 2 — Bootstrap, configuration, and HTTP foundation
 
@@ -428,7 +429,7 @@ The page path is relative to `public/`. Examples:
 
 The generator must create a complete, minimal, editable `index.php`, not an empty file or a placeholder comment. It must:
 - Declare strict types if consistent with the project code style.
-- Load the one canonical bootstrap file at `core/Bootstrap/bootstrap.php`.
+- Load the one canonical application bootstrap file at `Bootstrap/bootstrap.php`.
 - Calculate the project root correctly for the page's nesting depth. For example, `public/about/index.php` and `public/admin/users/index.php` must both resolve the same project-root bootstrap without hardcoded fragile relative paths.
 - Use the bootstrap exactly once; do not create a second bootstrap mechanism.
 - Include a minimal semantic HTML document with a UTF-8 declaration, responsive viewport, page title, and editable body content.
@@ -442,7 +443,7 @@ Illustrative default output (the generator must compute the correct root path fo
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__, 2) . '/core/Bootstrap/bootstrap.php';
+require_once dirname(__DIR__, 2) . '/Bootstrap/bootstrap.php';
 
 ?>
 <!doctype html>
@@ -494,7 +495,7 @@ The generated `index.php` must load bootstrap and then demonstrate the layout AP
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__, 2) . '/core/Bootstrap/bootstrap.php';
+require_once dirname(__DIR__, 2) . '/Bootstrap/bootstrap.php';
 
 getHeader();
 getContent('content', 'page');
@@ -556,6 +557,7 @@ Create:
 ```text
 app/
 └── Controllers/
+    ├── Controller.php
     └── UserController.php
 ```
 
@@ -565,8 +567,9 @@ Required behavior:
 - With `--resource`, generate empty `index()`, `create()`, `store()`, `show()`, `edit()`, `update()`, and `destroy()` action stubs only; do not implement business logic or register routes.
 - Validate it as a legal PHP class name and require the `Controller` suffix for the initial command contract. Reject namespaces, path separators, extensions, and traversal input.
 - Create `app/Controllers/` if it does not exist.
+- Include the default abstract `App\\Controllers\\Controller` base class in `app/Controllers/Controller.php`; generated controllers extend it.
 - Generate namespace `App\\Controllers` and class `UserController`, matching the project's Composer PSR-4 mapping.
-- Include strict types where the project uses them, a class-level PHPDoc, and a minimal example method such as `index(): void`. Do not invent a base Controller class or force inheritance unless one is actually part of the approved core.
+- Include strict types where the project uses them, a class-level PHPDoc, and a minimal example method such as `index(): void`.
 - Print the generated file path and fully qualified class name.
 - If the target file already exists, fail safely and do not overwrite it.
 - Do not create a route or public page automatically. Folder-based routing remains independent from optional Controller classes.
@@ -579,28 +582,48 @@ Generate a plain class at `app/Models/<Name>.php` (example: `php artisan create:
 
 #### 7.6 `php artisan create:migration <name>` — generate a migration
 
-Example: `php artisan create:migration create_users_table`. Create a timestamp-prefixed file under `database/migrations/`, such as `20261222153000_create_users_table.php`. Accept one safe lowercase snake_case name only; reject traversal, separators, extensions, and invalid characters. Handle timestamp collisions safely and never overwrite. Generate but do not execute the migration. Include PDO import, PHPDoc, and directives; the default body must not perform destructive SQL.
+Example: `php artisan create:migration create_users_table`. Create a timestamp-prefixed file under `database/migrations/`, such as `20261222153000_create_users_table.php`. Accept one safe lowercase snake_case name only; reject traversal, separators, extensions, and invalid characters. Handle timestamp collisions safely and never overwrite. Generate but do not execute the migration. Return a Laravel-style anonymous class extending `TistaPHP\Database\Migration` that uses the portable `Schema` and `Blueprint` APIs; infer the table name from `create_<table>_table` when possible. Include PHPDoc and directives; the default body must not perform destructive SQL.
 
-**Single migration contract:** every migration file returns an anonymous object exposing `up(PDO $pdo): void` and `down(PDO $pdo): void`. The runner validates both methods and invokes them with the configured PDO connection. Do not mix migration formats.
+**Canonical migration contract:** new migration files return an anonymous class extending `TistaPHP\Database\Migration`, exposing `up(): void` and `down(): void`. Before calling either method, the runner binds the configured PDO into the base class, which exposes a protected `Schema` instance as `$this->schema`; migration methods do not receive PDO or Schema arguments. This Laravel-style contract avoids named-class collisions across timestamped migration files. The Schema API supports `create`, `drop`, and `dropIfExists`; Blueprint supports `id`, `string`, `text`, `integer`, `bigInteger`, `boolean`, `timestamp`, `timestamps`, and `nullable`, `unique`, and scalar `default` modifiers. SQL dialect selection, identifier quoting, and type translation belong to the framework, not the migration author. Legacy PDO-based and Schema-argument migrations may remain supported for compatibility, but generators and new application code must use only the canonical parameterless Schema contract.
 
 ```php
-return new class {
-    public function up(PDO $pdo): void { /* Apply migration. */ }
-    public function down(PDO $pdo): void { /* Reverse migration. */ }
+use TistaPHP\Database\Blueprint;
+use TistaPHP\Database\Migration;
+
+return new class extends Migration {
+    public function up(): void
+    {
+        $this->schema->create('users', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('name');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        $this->schema->dropIfExists('users');
+    }
 };
 ```
 
 #### 7.7 `php artisan create:seeder <name>` — generate a seeder
 
-Example: `php artisan create:seeder UserSeeder`. Create `database/seeders/UserSeeder.php`. Validate one legal name ending in `Seeder`; reject paths, namespaces, extensions, and traversal. Generate a file returning an object with `run(PDO $pdo): void`; include PDO import, PHPDoc, and directives. Do not insert default users/passwords or fake production data. Never overwrite an existing seeder.
+Example: `php artisan create:seeder UserSeeder`. Create `database/seeders/UserSeeder.php`. Validate one legal name ending in `Seeder`; reject paths, namespaces, extensions, and traversal. Generate a named class extending `TistaPHP\Database\Seeder` with `run(): void`; the framework injects PDO into the base class, so seeder methods must not accept it. Include PHPDoc and directives. The base seeder may provide helpers such as `createUser(array $user)` for validated, hashed, duplicate-safe user creation. Seed data must be explicit in application code when intentionally run; do not read seed credentials from `.env`, insert default users/passwords, or create fake production data. Never overwrite an existing seeder.
 
 ```php
-return new class {
-    public function run(PDO $pdo): void
+class UserSeeder extends Seeder
+{
+    public function run(): void
     {
-        // Insert data with prepared statements.
+        // $this->createUser([
+        //     'name' => 'Example User',
+        //     'username' => 'example-user',
+        //     'email' => 'user@example.com',
+        //     'password' => 'replace-with-a-strong-password',
+        // ]);
     }
-};
+}
 ```
 
 Seeders must use prepared statements for values. Do not assume every seeder is idempotent and do not promise that migration rollback reverses seed data.
@@ -612,7 +635,7 @@ Examples: `php artisan db:seed` and `php artisan db:seed UserSeeder`.
 - Without a name, run only `database/seeders/DatabaseSeeder.php`; if absent, report that no default seeder exists. Never silently run every seeder.
 - With a name, run only the exact matching file in `database/seeders/`.
 - Validate names and canonical paths; prevent traversal and symlink escape.
-- Validate the returned object's `run(PDO $pdo): void` method and pass the configured PDO.
+- Instantiate the named seeder class with the configured PDO through the base constructor and call `run(): void` without arguments.
 - Do not run seeders automatically during migrations, web requests, or ordinary Admin installation.
 - Fail with a non-zero exit code and useful diagnostic without leaking secrets.
 
@@ -634,7 +657,7 @@ Required behavior:
 6. Print each migration name and whether it ran or was already applied. At the end, print a concise summary.
 7. If no pending migrations exist, exit successfully and report that the database is up to date.
 8. On failure, stop safely, report the failed migration, and return a non-zero exit code. Never record a failed migration as completed.
-9. Use transactions for migrations when the database engine and the migration's operations support transactional DDL. Do not falsely promise that every MySQL DDL operation can be rolled back; explain engine limitations in the documentation.
+9. Use transactions for migrations when the database engine and the migration's operations support transactional DDL. New migrations must use the portable `Schema`/`Blueprint` API so the framework owns driver-specific SQL; do not falsely promise that every MySQL DDL operation can be rolled back, and explain engine limitations in the documentation.
 10. Do not silently drop tables, truncate data, or perform destructive changes just because a migration file exists. Destructive migrations must be explicit and documented in the migration itself.
 
 Define and document one consistent migration file contract (for example, a migration class/object with explicit `up()` and `down()` operations). Do not mix multiple migration styles. Keep migration naming, discovery, execution, and history tracking covered by tests.
@@ -1563,7 +1586,12 @@ Follow the approved layout; adjust only when implementation needs are demonstrat
 
 ```text
 project/
+├── Bootstrap/
+│   └── bootstrap.php
 ├── app/
+│   ├── Console/
+│   │   ├── Artisan.php
+│   │   └── dev-router.php
 │   ├── Controllers/
 │   ├── Models/
 │   ├── Services/
@@ -1574,13 +1602,13 @@ project/
 │   ├── auth.php
 │   └── modules.php
 ├── core/
+│   ├── composer.json
 │   ├── Application.php
 │   ├── Auth/
 │   ├── Database/
 │   ├── Routing/
 │   ├── Http/
 │   ├── Support/
-│   └── Bootstrap/
 ├── database/
 │   ├── migrations/
 │   └── seeders/
@@ -1596,9 +1624,11 @@ project/
 │   └── modules/
 ├── tests/
 ├── vendor/
+│   └── tista-php/
+│       └── framework-core/  # Composer-installed framework package
 ├── .env.example
 ├── .gitignore
-├── artisan
+├── artisan  # Thin launcher for app/Console/Artisan.php
 └── composer.json
 ```
 

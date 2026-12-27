@@ -439,7 +439,7 @@ php artisan create:page admin/users --layout --static
 
 `php artisan create:page about` চালালে `public/about/index.php` তৈরি হবে। এটি খালি ফাইল হবে না। এতে থাকবে:
 - `declare(strict_types=1);`
-- Project root থেকে canonical `core/Bootstrap/bootstrap.php` load।
+- Project root থেকে canonical `Bootstrap/bootstrap.php` load।
 - UTF-8, viewport, title সহ basic HTML5 structure।
 - Editable heading এবং starter content।
 - Bootstrap load হওয়ার পরে global helpers ও `DB::table()` ব্যবহার করা যাবে—এমন comment।
@@ -456,7 +456,7 @@ Nested page হলে generator নিজে সঠিক relative bootstrap pat
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__, 2) . '/core/Bootstrap/bootstrap.php';
+require_once dirname(__DIR__, 2) . '/Bootstrap/bootstrap.php';
 
 ?>
 <!doctype html>
@@ -540,6 +540,9 @@ Generating a migration must not execute it; generating a seeder must not run it.
 ```text
 my-project/
 │
+├── Bootstrap/
+│   └── bootstrap.php
+│
 ├── app/
 │   ├── Controllers/
 │   ├── Models/
@@ -553,6 +556,7 @@ my-project/
 │   └── modules.php
 │
 ├── core/
+│   ├── composer.json
 │   ├── Application.php
 │   │
 │   ├── Auth/
@@ -580,9 +584,10 @@ my-project/
 │   │   ├── helpers.php
 │   │   ├── Url.php
 │   │   └── Asset.php
-│   │
-│   └── Bootstrap/
-│       └── bootstrap.php
+│
+├── vendor/
+│   └── tista-php/
+│       └── framework-core/
 │
 ├── database/
 │   ├── migrations/

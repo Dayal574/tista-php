@@ -1,91 +1,157 @@
 # Tista PHP
 
-A lightweight, function-first PHP framework concept. See [to-do.md](to-do.md) for the full specification.
+A lightweight, function-first PHP starter kit with folder-based routing. The framework core is a Composer path package copied into `vendor/tista-php/framework-core`; it is not yet published on Packagist. The application bootstrap lives at `Bootstrap/bootstrap.php`. The root `artisan` launcher, CLI implementation, and development router are application-owned files in `app/Console`, so help and scaffold commands are available before Composer installs the framework core; database commands require the framework dependencies.
 
-> Status: specification / planned design. This repository does not yet contain a runnable framework implementation. Composer installation is planned after package development and publication.
+## Installation
 
-## Planned installation
+### Install from this Git repository with Composer
+
+Composer can use the public GitHub repository directly, without Packagist:
+
+```bash
+composer create-project --repository='{"type":"vcs","url":"https://github.com/Dayal574/tista-php"}' --stability=dev tista-php/framework my-project dev-main
+cd my-project
+Copy-Item .env.example .env
+# Configure the database settings in .env; create the MySQL schema first if using MySQL.
+php artisan migrate
+php artisan serve
+```
+
+The repository includes a local path repository for `tista-php/framework-core`, so Composer installs the core into `vendor/` without requiring a Packagist release. This requires the repository to be publicly accessible and the `main` branch to be available. If Composer cannot resolve the project, clone the repository instead:
+
+```bash
+git clone https://github.com/Dayal574/tista-php.git my-project
+cd my-project
+composer install
+Copy-Item .env.example .env
+```
+
+Configure the database in `.env`, then migrate and start the development server:
+
+```bash
+php artisan migrate
+php artisan serve
+```
+
+Open `http://127.0.0.1:8000`. The built-in server is for local development only. For production, configure Apache or Nginx with `public/` as the document root; examples are in [`deploy/`](deploy/).
+
+### Packagist installation (after publication)
+
+After the package is published and versioned, the intended command is:
 
 ```bash
 composer create-project tista-php/framework my-project
-cd my-project
 ```
 
-This will become available after the `tista-php/framework` package is implemented and published. Until then, clone this repository to read the documentation:
+This command is not expected to work through Packagist until publication.
+
+## Requirements and configuration
+
+- PHP 8.4 or newer.
+- Composer 2.
+- PDO with `pdo_mysql` for MySQL/MariaDB, or `pdo_sqlite` for SQLite.
+- Apache/Nginx or PHP's built-in server.
+
+Set `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` in `.env`. MySQL is the default; create the empty `DB_DATABASE` schema in MySQL/MariaDB before migrating. For SQLite, set `DB_CONNECTION=sqlite` and `DB_DATABASE` to the database file path; PDO creates the file. Configuration is in [`config/`](config/).
+
+## Pages and helpers
+
+Only `public/` should be web-accessible. Each URL maps to a directory's `index.php`; for example, `/about` maps to `public/about/index.php`. Create pages with:
 
 ```bash
-git clone https://github.com/Dayal574/tista-php.git
-cd tista-php
+php artisan create:page about --layout --static
 ```
 
-## How it is designed to work
-
-- `public/` is the only web-accessible document root.
-- Clean URLs map to each folder's `index.php`: `/` → `public/index.php`, `/about` → `public/about/index.php`, `/admin/users` → `public/admin/users/index.php`.
-- PHP entry filenames are not intended to be accessed directly; web-server rewrites serve clean URLs.
-- Function-based helpers provide reusable partials and database operations.
-- A global `e()` helper is planned for context-appropriate HTML escaping of untrusted values; it does not replace JavaScript, URL, CSS, or HTML sanitization.
-- PDO prepared statements are used internally for database operations.
-- A Laravel-inspired fluent Query Builder (`DB::table()`) is planned as an optional Core API; it will be available globally after bootstrap without requiring developers to use it.
-- Composer PSR-4 autoloading is the default for app classes, while `require_once` remains allowed.
-- Authentication and authorization are separate checks.
-- The Admin Panel is an optional module that publishes editable source code into the application.
-
-### Example page
+After loading the canonical bootstrap, global helpers are available:
 
 ```php
 <?php
-getHeader();
-?>
-<main><h1>About Tista PHP</h1></main>
-<?php getFooter(); ?>
-```
+require_once dirname(__DIR__) . '/Bootstrap/bootstrap.php';
 
-### Example safe HTML output
-
-Database values and other untrusted data should be escaped when rendered into HTML text or quoted attributes:
-
-~~~php
-<?php
 $user = getRow('users', ['id' => 10]);
 ?>
 <h1><?= e($user['name'] ?? '') ?></h1>
-<input value="<?= e($user['email'] ?? '') ?>">
-~~~
+```
 
-The planned `e()` helper uses HTML escaping. JavaScript data, URLs, CSS values, and intentionally allowed user-authored HTML require their own context-specific handling.
+Reusable layout helpers include `getHeader()`, `getFooter()`, `getComponent($directory, $name)`, and `getContent($directory, $name)`. Escape untrusted HTML text and quoted attributes with `e()`. For state-changing forms, include `csrfField()` and validate the request with `verifyCsrf()`.
 
-### Example database usage
+## Database
 
-After the application bootstrap has loaded, developers will be able to choose either the function-based helpers or the optional fluent Query Builder:
+Function helpers and the optional Query Builder both use the configured PDO connection:
 
 ```php
-// Function-based API
 $user = getRow('users', ['id' => 10]);
-$activeUsers = getAll('users', ['status' => 1]);
-$result = dbquery('SELECT * FROM users WHERE status = ?', [1]);
+$rows = dbquery('SELECT id, name FROM users WHERE active = ?', [1])->fetchAll();
 
-// Optional Query Builder API
 $users = DB::table('users')
     ->select('id', 'name')
     ->where('active', 1)
+    ->orderBy('name')
     ->get();
 ```
 
-The Query Builder is planned as a PDO-backed SQL builder, not a mandatory ORM. It will use prepared statements and validated SQL identifiers. The global `DB` facade will be available after bootstrap in public page files, Controllers, and Services.
+Use prepared statements for values. Query Builder identifiers are validated; raw expressions passed to `DB::raw()` are trusted application SQL and must never contain untrusted input. Unrestricted Query Builder updates/deletes require the explicit `allowAllRows: true` opt-in.
 
-### Example authentication check
+## CLI
 
-```php
-if (!has_login()) {
-    redirect('/admin/login');
-    exit;
-}
+Run `php artisan` for the implemented commands. Common commands:
 
-if (!has_role('admin')) {
-    http_response_code(403);
-    exit('Access denied.');
-}
+```bash
+php artisan create:controller UserController
+php artisan create:model User
+php artisan create:migration create_posts_table
+php artisan create:seeder UserSeeder
+php artisan migrate
+php artisan migrate:status
+php artisan migrate:rollback
+php artisan db:seed UserSeeder
+php artisan optimize:clear
 ```
 
-These functions and the Query Builder are intended APIs, not currently shipped runtime code. Refer to [`to-do.md`](to-do.md) for the complete architecture, folder layout, Apache/Nginx guidance, partial resolver rules, Query Builder contract, advanced `create:page --layout` / `--static` scaffolding, security requirements and roadmap.
+`app/Controllers/Controller.php` is the optional abstract base controller. Controllers generated with `php artisan create:controller` extend it; controllers remain optional and are not required for folder-based routing.
+
+The default migration creates the configured authentication columns in `users` (`id`, `name`, `username`, `email`, `password`, `role`, `status`, timestamps); the migration runner creates `tista_migrations` automatically. `php artisan migrate` applies both without creating a sample account.
+
+New migrations follow Laravel's timestamped anonymous-class pattern and extend `TistaPHP\Database\Migration`. The runner binds the database connection before calling the migration; methods take no arguments, and the base class exposes the driver-independent schema API through `$this->schema`:
+
+```php
+use TistaPHP\Database\Blueprint;
+use TistaPHP\Database\Migration;
+
+return new class extends Migration {
+    public function up(): void
+    {
+        $this->schema->create('posts', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('title', 180)->unique();
+            $table->text('body')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        $this->schema->dropIfExists('posts');
+    }
+};
+```
+
+Supported column helpers are `id`, `string`, `text`, `integer`, `bigInteger`, `boolean`, `timestamp`, and `timestamps`; columns may use `nullable`, `unique`, and scalar `default` modifiers. `php artisan create:migration create_posts_table` generates this style of scaffold. Older PDO-based and Schema-argument migrations remain supported for compatibility, but new files should use the parameterless schema API. Migration DDL may not be reversible transactionally on every database engine.
+
+Seeders are named classes extending `TistaPHP\Database\Seeder`; the framework injects the database connection, so `run(): void` takes no arguments. The base class provides `$this->createUser([...])`, which validates fields, hashes the password, and prevents duplicates. The bundled `UserSeeder` has a commented PHP example; edit and uncomment it only when you intentionally want to create that user. Do not put seed data or passwords in `.env` or commit real credentials. `DatabaseSeeder` calls `UserSeeder`, whose example is disabled by default, so running `php artisan db:seed` creates no sample account.
+
+## Authentication and Admin Panel status
+
+The optional authentication helpers use the configured user table and require an active PHP session. Successful login rotates the session ID; authorization checks must still be performed on the server for each protected action. Protect state-changing requests against CSRF.
+
+`php artisan install:admin` is not complete because the separately distributed `tista-php/framework-admin` package and its installer contract are unavailable. The command reports this state without modifying Composer dependencies or project files. No Admin Panel installation should be assumed.
+
+## Tests
+
+Run the SQLite integration suite with:
+
+```bash
+composer test
+```
+
+MySQL/MariaDB and production web-server configurations should be validated in the deployment environment; they are not covered by the local SQLite suite.

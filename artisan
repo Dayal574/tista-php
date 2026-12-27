@@ -1,0 +1,19 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Tista PHP Artisan CLI entry point.
+ *
+ * @file
+ * @package TistaPHP
+ * @since 0.1.0
+ * @directive public-api
+ * @directive no-overwrite
+ */
+
+require_once __DIR__ . '/app/Console/Artisan.php';
+
+$cli = new \App\Console\Artisan(__DIR__);
+exit($cli->run($argv));
